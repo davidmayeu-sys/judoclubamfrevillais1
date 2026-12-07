@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Judo Club Amfrevillais — Gestion, Suivi & Planification</title>
+  <!-- Police Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS pour lecture directe des fichiers Excel (.xlsx) FFJDA -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            jca: {
+              navy: '#0F172A',
+              blue: '#1E293B',
+              slate: '#64748B',
+              red: '#E11D48',
+              redHover: '#BE123C',
+              wine: '#881337',
+              gold: '#D97706',
+              tatami: '#F8FAFC',
+              card: '#FFFFFF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Styles complémentaires pour les barrettes et dégradés de ceintures de judo */
+    .belt-bicolore-blanche-jaune {
+      background: linear-gradient(180deg, #FFFFFF 50%, #FACC15 50%);
+    }
+    .belt-bicolore-jaune-orange {
+      background: linear-gradient(180deg, #FACC15 50%, #F97316 50%);
+    }
+    .belt-bicolore-orange-verte {
+      background: linear-gradient(180deg, #F97316 50%, #16A34A 50%);
+    }
+    /* Scrollbar claire et discrète */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    /* Ergonomie Mobile-First : Zones tactiles confortables et gestion safe-area iOS/Android */
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    @media (max-width: 1023px) {
+      button, select, input[type="date"] {
+        min-height: 42px;
+      }
+    }
+    /* Cartes modernes lumineuses et aériennes */
+    .card-modern {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 22px;
+      box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
+      transition: all 0.2s ease;
+      color: #0F172A;
+    }
+    .card-modern:hover {
+      border-color: #CBD5E1;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.08);
+    }
+    /* Styles dédiés à l'impression des attestations */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #FFFFFF !important;
+        color: #111827 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-rose-600 selection:text-white">
+
+  <!-- Conteneur Principal -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Overlay Mobile Menu -->
+    <div id="mobile-overlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Barre Latérale (Sidebar claire, épurée et intuitive) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-slate-200/80 text-slate-600 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 shadow-xs">
+      <div class="overflow-y-auto">
+        <!-- En-tête Club -->
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <!-- Logo Officiel du Judo Club Amfrevillais (JCA 柔道) -->
+            <div class="w-12 h-12 rounded-2xl bg-black flex items-center justify-center shadow-sm border border-slate-800 shrink-0 overflow-hidden">
+              <svg class="w-full h-full" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Officiel Judo Club Amfrevillais">
+                <rect width="200" height="200" fill="#000000" />
+                <!-- Lettre J (contour blanc, intérieur noir) -->
+                <path d="M40 31 H87 V47 H71 V78 C71 91 63 97 50 97 C39 97 32 91 31 80 H46 C46 84 48 85 51 85 C54 85 56 83 56 77 V47 H40 Z" fill="#000000" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" />
+                <!-- Lettre C stylisée allongée (contour blanc, intérieur noir) -->
+                <path d="M161 31 H116 C97 31 87 43 87 63 C87 83 97 95 117 95 H131 V81 H118 C107 81 102 74 102 63 C102 52 107 45 118 45 H161 Z" fill="#000000" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" />
+                <!-- Lettre A et barre inférieure en bleu turquoise (#00A8B5) -->
+                <path d="M36 96 H134 L145 55 H161 L177 107 H26 Z" fill="#00A8B5" />
+                <!-- Triangle intérieur noir du A -->
+                <polygon points="153,70 147,91 159,91" fill="#000000" />
+                <!-- Calligraphie japonaise 柔道 (Judo) en blanc -->
+                <text x="100" y="168" text-anchor="middle" fill="#FFFFFF" font-family="'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif" font-weight="900" font-size="60" letter-spacing="6">柔道</text>
+              </svg>
+            </div>
+            <div>
+              <span class="font-display font-extrabold text-base tracking-tight text-slate-900 block leading-tight">JUDO CLUB</span>
+              <span class="text-xs font-bold text-[#00A8B5] tracking-wide block">Amfrevillais • 76</span>
+            </div>
+          </div>
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-slate-400 hover:bg-slate-100" aria-label="Fermer le menu">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Infos Dojo -->
+        <div class="mx-4 mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600 flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">Dojo Municipal</p>
+            <p class="text-slate-500 leading-snug mt-0.5">1 Quai Lescure, 76920 Amfreville-la-Mi-Voie</p>
+          </div>
+        </div>
+
+        <!-- Navigation Principale -->
+        <nav class="mt-5 px-3 space-y-1.5" id="main-nav">
+          <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all bg-rose-600 text-white shadow-sm shadow-rose-600/20">
+            <div class="flex items-center gap-3">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Tableau de bord</span>
+            </div>
+          </button>
+          <button onclick="navigateTo('adherents')" data-nav="adherents" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              <span>Adhérents & Licences</span>
+            </div>
+            <span id="nav-badge-adherents" class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-bold">0</span>
+          </button>
+          <button onclick="navigateTo('cours')" data-nav="cours" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="clock" class="w-4 h-4 text-rose-600"></i>
+              <span>Cours Hebdomadaires Dojo</span>
+            </div>
+          </button>
+          <button onclick="navigateTo('grades')" data-nav="grades" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="award" class="w-4 h-4"></i>
+              <span>Grades</span>
+            </div>
+          </button>
+          <button onclick="navigateTo('planning')" data-nav="planning" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="calendar-days" class="w-4 h-4"></i>
+              <span>Calendrier CD 76</span>
+            </div>
+          </button>
+          <button onclick="navigateTo('presences')" data-nav="presences" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+              <span>Appel sur Tatami</span>
+            </div>
+          </button>
+          <button onclick="navigateTo('pedagogie')" data-nav="pedagogie" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="book-open-check" class="w-4 h-4"></i>
+              <span>Pédagogie & Séances</span>
+            </div>
+          </button>
+          <button onclick="navigateTo('finances')" data-nav="finances" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="credit-card" class="w-4 h-4"></i>
+              <span>Cotisations</span>
+            </div>
+          </button>
+          <button onclick="navigateTo('equipement')" data-nav="equipement" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="shirt" class="w-4 h-4"></i>
+              <span>Kimonos & Matériel</span>
+            </div>
+          </button>
+          <button onclick="navigateTo('chrono')" data-nav="chrono" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="timer" class="w-4 h-4 text-rose-600"></i>
+              <span>Chrono & Score Tatami</span>
+            </div>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Pied de Sidebar : Saison, Export, Import & Réinitialisation -->
+      <div class="p-4 border-t border-slate-100 space-y-2.5 bg-slate-50/70">
+        <div class="flex items-center justify-between text-xs px-2">
+          <span class="text-slate-500 font-medium">Saison sportive</span>
+          <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">2026 - 2027</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportFullJSON()" title="Exporter toutes les données en JSON" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-slate-500"></i>
+            <span>Exporter</span>
+          </button>
+          <label title="Importer une sauvegarde JSON" class="cursor-pointer flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-slate-500"></i>
+            <span>Importer</span>
+            <input type="file" id="import-json-input" accept=".json" onchange="importFullJSON(event)" class="hidden" />
+          </label>
+        </div>
+        <button onclick="confirmResetData()" class="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-rose-50 text-[11px] font-medium text-slate-400 hover:text-rose-600 transition">
+          <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+          <span>Réinitialiser données club</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Zone de Contenu Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Topbar claire & aérienne adaptée smartphone -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-3.5 sm:px-8 py-3 sm:py-4 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Logo Officiel compact visible sur mobile en haut à gauche -->
+          <div onclick="navigateTo('dashboard')" class="lg:hidden w-10 h-10 rounded-xl bg-black flex items-center justify-center shrink-0 overflow-hidden cursor-pointer shadow-xs border border-slate-800">
+            <svg class="w-full h-full" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo JCA">
+              <rect width="200" height="200" fill="#000000" />
+              <path d="M40 31 H87 V47 H71 V78 C71 91 63 97 50 97 C39 97 32 91 31 80 H46 C46 84 48 85 51 85 C54 85 56 83 56 77 V47 H40 Z" fill="#000000" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M161 31 H116 C97 31 87 43 87 63 C87 83 97 95 117 95 H131 V81 H118 C107 81 102 74 102 63 C102 52 107 45 118 45 H161 Z" fill="#000000" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M36 96 H134 L145 55 H161 L177 107 H26 Z" fill="#00A8B5" />
+              <polygon points="153,70 147,91 159,91" fill="#000000" />
+              <text x="100" y="168" text-anchor="middle" fill="#FFFFFF" font-family="'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif" font-weight="900" font-size="60" letter-spacing="6">柔道</text>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="page-title" class="font-display font-extrabold text-base sm:text-2xl text-slate-900 tracking-tight truncate">Tableau de bord</h1>
+            <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 hidden sm:block">Vue d'ensemble des activités du Judo Club Amfrevillais</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Bouton Action Rapide : Appel -->
+          <button onclick="navigateTo('presences')" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold shadow-2xs transition">
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-rose-600"></i>
+            <span>Faire l'appel</span>
+          </button>
+          <!-- Bouton Action Rapide : Nouvel Adhérent -->
+          <button onclick="openMemberModal()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-rose-600/20 transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Nouveau</span>
+            <span class="hidden md:inline">adhérent</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Conteneur dynamique des vues (pb-24 sur mobile pour la barre inférieure) -->
+      <main id="app-content" class="flex-1 p-3.5 sm:p-8 pb-24 lg:pb-8 max-w-7xl w-full mx-auto space-y-5 sm:space-y-6">
+        <!-- Le contenu est injecté dynamiquement par JS -->
+      </main>
+
+    </div>
+
+    <!-- Barre de Navigation Inférieure Mobile (Bottom Tab Bar tactile au pouce) -->
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-1.5 pt-1.5 pb-safe shadow-[0_-4px_20px_rgba(15,23,42,0.06)] no-print">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="navigateTo('dashboard')" data-mobile-nav="dashboard" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-rose-600 bg-rose-50/80 transition">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5 leading-tight">Accueil</span>
+        </button>
+        <button onclick="navigateTo('adherents')" data-mobile-nav="adherents" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-slate-500 hover:text-slate-900 transition">
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5 leading-tight">Judokas</span>
+        </button>
+        <button onclick="navigateTo('presences')" data-mobile-nav="presences" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-slate-500 hover:text-slate-900 transition">
+          <i data-lucide="check-square" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5 leading-tight">Appel</span>
+        </button>
+        <button onclick="navigateTo('planning')" data-mobile-nav="planning" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-slate-500 hover:text-slate-900 transition">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5 leading-tight">Agenda</span>
+        </button>
+        <button onclick="toggleMobileMenu()" data-mobile-nav="more" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-slate-500 hover:text-slate-900 transition">
+          <i data-lucide="grid" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5 leading-tight">Plus</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES                                                               -->
+  <!-- ===================================================================== -->
+
+  <!-- Modale Adhérent (Ajout / Édition) -->
+  <div id="member-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 animate-fade-in">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10 rounded-t-3xl">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="member-modal-title" class="font-display font-bold text-lg text-slate-900">Fiche Judoka</h2>
+            <p class="text-xs text-slate-500">Informations administratives, licence FFJDA, passeport et grade</p>
+          </div>
+        </div>
+        <button onclick="closeModal('member-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="member-form" onsubmit="saveMember(event)" class="p-6 space-y-5">
+        <input type="hidden" id="member-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Prénom *</label>
+            <input type="text" id="member-firstName" required placeholder="Ex: Lucas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nom *</label>
+            <input type="text" id="member-lastName" required placeholder="Ex: Lefebvre" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Date de naissance *</label>
+            <input type="date" id="member-birthDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catégorie / Groupe *</label>
+            <select id="member-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm bg-white">
+              <option value="Éveil Judo (4-5 ans)">Éveil Judo (4-5 ans)</option>
+              <option value="Mini-Poussins">Mini-Poussins</option>
+              <option value="Poussins">Poussins</option>
+              <option value="Benjamins/Minimes">Benjamins/Minimes</option>
+              <option value="Cadets/Juniors/Seniors">Cadets/Juniors/Seniors</option>
+              <option value="Taïso">Taïso</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ceinture actuelle</label>
+            <select id="member-belt" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm bg-white">
+              <option value="Blanche">Blanche</option>
+              <option value="Blanche-Jaune">Blanche-Jaune</option>
+              <option value="Jaune">Jaune</option>
+              <option value="Jaune-Orange">Jaune-Orange</option>
+              <option value="Orange">Orange</option>
+              <option value="Orange-Verte">Orange-Verte</option>
+              <option value="Verte">Verte</option>
+              <option value="Bleue">Bleue</option>
+              <option value="Marron">Marron</option>
+              <option value="Noire 1er Dan">Noire 1er Dan</option>
+              <option value="Noire 2e Dan">Noire 2e Dan</option>
+              <option value="Noire 3e Dan">Noire 3e Dan</option>
+              <option value="Noire 4e Dan">Noire 4e Dan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Barrettes (0 à 3)</label>
+            <select id="member-stripes" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm bg-white">
+              <option value="0">Aucune barrette</option>
+              <option value="1">1 barrette</option>
+              <option value="2">2 barrettes</option>
+              <option value="3">3 barrettes</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">N° Licence FFJDA</label>
+            <input type="text" id="member-licenseNumber" placeholder="Ex: M15042016LEFEB01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Statut Licence FFJDA</label>
+            <select id="member-licenseStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm bg-white">
+              <option value="Validée">Validée</option>
+              <option value="En cours">En cours</option>
+              <option value="À renouveler">À renouveler</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Certificat / Quest. Santé</label>
+            <select id="member-medicalStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm bg-white">
+              <option value="Valide">Valide (QS / CM ok)</option>
+              <option value="Manquant">Manquant</option>
+              <option value="À renouveler">À renouveler</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Passeport Sportif FFJDA</label>
+            <select id="member-passportStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm bg-white">
+              <option value="À jour">À jour (Photo + Timbre)</option>
+              <option value="À commander">À commander (8€)</option>
+              <option value="Non concerné">Non concerné (Éveil/Taïso)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Statut Cotisation</label>
+            <select id="member-paymentStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm bg-white">
+              <option value="Réglée">Réglée</option>
+              <option value="En attente">En attente</option>
+              <option value="Partiel">Partiel</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mode de règlement</label>
+            <select id="member-paymentMethod" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm bg-white">
+              <option value="Chèque">Chèque</option>
+              <option value="Virement">Virement</option>
+              <option value="Pass'Sport">Pass'Sport (50€)</option>
+              <option value="Espèces">Espèces</option>
+              <option value="Chèque + Pass'Sport">Chèque + Pass'Sport</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Montant Cotisation (€)</label>
+            <input type="number" id="member-feeAmount" value="155" min="0" step="5" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Points Shiai (Marron)</label>
+            <input type="number" id="member-shiaiPoints" value="0" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Contact Parent / Urgence *</label>
+          <input type="text" id="member-emergencyContact" required placeholder="Ex: Claire Lefebvre — 06 14 28 39 40" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-hidden text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Notes pédagogiques ou médicales</label>
+          <textarea id="member-notes" rows="2" placeholder="Ex: Droit à l'image signé, préparation passage de grade..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 outline-hidden text-sm"></textarea>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeModal('member-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Créneau Hebdomadaire Dojo (Ajout / Édition) -->
+  <div id="course-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-slate-200 animate-fade-in">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="course-modal-title" class="font-display font-bold text-lg text-slate-900">Créneau Hebdomadaire Dojo</h2>
+        <button onclick="closeModal('course-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveCourse(event)" class="p-6 space-y-4">
+        <input type="hidden" id="course-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jour *</label>
+            <select id="course-day" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Lundi">Lundi</option>
+              <option value="Mardi">Mardi</option>
+              <option value="Mercredi">Mercredi</option>
+              <option value="Jeudi">Jeudi</option>
+              <option value="Vendredi">Vendredi</option>
+              <option value="Samedi">Samedi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Horaires *</label>
+            <input type="text" id="course-time" required placeholder="Ex: 17h30 - 18h30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Section / Groupe *</label>
+          <select id="course-group" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="Éveil Judo (4-5 ans)">Éveil Judo (4-5 ans)</option>
+            <option value="Mini-Poussins">Mini-Poussins</option>
+            <option value="Poussins">Poussins</option>
+            <option value="Benjamins/Minimes">Benjamins/Minimes</option>
+            <option value="Cadets/Juniors/Seniors">Cadets/Juniors/Seniors</option>
+            <option value="Taïso">Taïso</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Enseignant *</label>
+            <input type="text" id="course-coach" required placeholder="Sensei Laurent" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Espace Dojo</label>
+            <input type="text" id="course-room" value="Grand Tatami" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-3">
+          <button type="button" onclick="closeModal('course-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Événement / Stage / Compétition -->
+  <div id="event-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 animate-fade-in">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10 rounded-t-3xl">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center">
+            <i data-lucide="trophy" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="event-modal-title" class="font-display font-bold text-lg text-slate-900">Événement du Club</h2>
+            <p class="text-xs text-slate-500">Compétition CD 76, stage vacances, passage de grade</p>
+          </div>
+        </div>
+        <button onclick="closeModal('event-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="event-form" onsubmit="saveEvent(event)" class="p-6 space-y-4">
+        <input type="hidden" id="event-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Titre de l'événement *</label>
+          <input type="text" id="event-title" required placeholder="Ex: Tournoi Amical d'Amfreville" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Type d'événement</label>
+            <select id="event-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Compétition">Compétition (Comité 76 / Ligue)</option>
+              <option value="Tournoi Amical">Tournoi Amical / Interclubs</option>
+              <option value="Stage">Stage Vacances Scolaires</option>
+              <option value="Passage de Grades">Remise de Ceintures / Grades</option>
+              <option value="Vie du Club">Vie du Club / AG / Fête</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Public concerné</label>
+            <input type="text" id="event-target" required placeholder="Ex: Mini-Poussins & Poussins" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Date *</label>
+            <input type="date" id="event-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Horaires</label>
+            <input type="text" id="event-time" placeholder="Ex: 09h30 - 16h30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Lieu *</label>
+          <input type="text" id="event-location" required placeholder="Ex: Dojo Municipal, Amfreville-la-Mi-Voie" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Détails & consignes</label>
+          <textarea id="event-description" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+        </div>
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeModal('event-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Inscriptions à un événement -->
+  <div id="event-reg-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[85vh] flex flex-col border border-slate-200 animate-fade-in">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 id="reg-modal-title" class="font-display font-bold text-lg text-slate-900">Inscriptions Judokas</h2>
+          <p id="reg-modal-subtitle" class="text-xs text-slate-500">Cochez les participants inscrits</p>
+        </div>
+        <button onclick="closeModal('event-reg-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="reg-modal-list" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+      <div class="p-4 border-t border-slate-100 flex justify-end">
+        <button onclick="closeModal('event-reg-modal')" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold">Terminer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Attestation Officielle Imprimable -->
+  <div id="certificate-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 animate-fade-in">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between no-print">
+        <h2 class="font-display font-bold text-base text-slate-900">Aperçu Attestation Officielle</h2>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Imprimer / PDF</span>
+          </button>
+          <button onclick="closeModal('certificate-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="print-area" class="p-8 sm:p-10 text-slate-900 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- Modale Fiche Séance Pédagogique -->
+  <div id="lesson-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 animate-fade-in">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h2 class="font-display font-bold text-lg text-slate-900">Nouvelle Fiche de Séance</h2>
+        <button onclick="closeModal('lesson-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveLessonPlan(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Titre de la séance *</label>
+          <input type="text" id="lesson-title" required placeholder="Ex: Liaison Debout-Sol & O-Goshi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Groupe cible</label>
+            <select id="lesson-group" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Éveil Judo (4-5 ans)">Éveil Judo (4-5 ans)</option>
+              <option value="Mini-Poussins">Mini-Poussins</option>
+              <option value="Poussins">Poussins</option>
+              <option value="Benjamins/Minimes">Benjamins/Minimes</option>
+              <option value="Cadets/Juniors/Seniors">Cadets/Juniors/Seniors</option>
+              <option value="Taïso">Taïso</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Date prévue</label>
+            <input type="date" id="lesson-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Techniques travaillées (séparées par des virgules)</label>
+          <input type="text" id="lesson-techniques" placeholder="Ex: O-Goshi, Hon-Gesa-Gatame, Ukemi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Déroulement de la séance</label>
+          <textarea id="lesson-content" rows="4" required placeholder="1. Taiso & chutes (15 min)&#10;2. Uchi-komi sur O-Goshi (20 min)&#10;3. Randori souple au sol (15 min)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-3">
+          <button type="button" onclick="closeModal('lesson-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold">Créer la fiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Transaction Financière -->
+  <div id="finance-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-slate-200 animate-fade-in">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="font-display font-bold text-lg text-slate-900">Nouvelle Écriture Comptable</h2>
+        <button onclick="closeModal('finance-modal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveTransaction(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Type</label>
+            <select id="tx-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="recette">Recette (+)</option>
+              <option value="depense">Dépense (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Montant (€) *</label>
+            <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="155.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Libellé *</label>
+          <input type="text" id="tx-label" required placeholder="Ex: Remboursement Pass'Sport" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catégorie</label>
+            <select id="tx-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Cotisations">Cotisations</option>
+              <option value="Pass'Sport">Pass'Sport</option>
+              <option value="Licences FFJDA">Licences FFJDA</option>
+              <option value="Subventions">Subventions (Mairie/ANS)</option>
+              <option value="Événements & Buvette">Événements & Buvette</option>
+              <option value="Matériel & Ceintures">Matériel & Ceintures</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Date</label>
+            <input type="date" id="tx-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-3">
+          <button type="button" onclick="closeModal('finance-modal')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">Annuler</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale de Confirmation Personnalisée -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border border-slate-200 space-y-4 animate-fade-in">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-display font-bold text-base text-slate-900">Confirmation</h3>
+          <p id="confirm-message" class="text-xs text-slate-500 mt-0.5">Voulez-vous continuer ?</p>
+        </div>
+      </div>
+      <div class="pt-2 flex justify-end gap-2.5">
+        <button type="button" onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Annuler</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteneur de Notifications Toast -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <script>
+    const STORAGE_KEY = 'jca_amfreville_data_v5';
+
+    // Données extraites directement du fichier Drive : liste_licencies_06_12_2026.xlsx (Saison 2026-2027)
+    const DRIVE_LICENCIES_DATA = [
+      {
+        id: 'lic_1',
+        firstName: 'Capucine',
+        lastName: 'ACHARD',
+        birthDate: '2017-01-30',
+        category: 'Poussins',
+        belt: 'Blanche-Jaune',
+        stripes: 1,
+        licenseNumber: 'F30012017ACHAR01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 130,
+        emergencyContact: '06 21 19 88 08 • mimiso1984@yahoo.fr • 26 Rue des Écureuils, Amfreville-la-Mi-Voie',
+        notes: 'Prise de licence : 04/10/2026 • Questionnaire santé valide.'
+      },
+      {
+        id: 'lic_2',
+        firstName: 'Alexandre',
+        lastName: 'ARBONNIER',
+        birthDate: '1997-03-07',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 1er Dan',
+        stripes: 0,
+        licenseNumber: 'M07031997ARBON01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 155,
+        emergencyContact: '06 67 54 59 97 • arbonnier.alexandre@gmail.com • 170 Rue du Renard, Rouen',
+        notes: '1er Dan obtenu le 01/12/2013 • Certificat médical compétition.'
+      },
+      {
+        id: 'lic_3',
+        firstName: 'Robin',
+        lastName: 'AUDEJEAN',
+        birthDate: '1989-05-14',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 1er Dan',
+        stripes: 0,
+        licenseNumber: 'M14051989AUDEJ01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 46,
+        emergencyContact: 'robin.audejean@hvee.fr • 1 Rue de Rouen, Rouen',
+        notes: '1er Dan obtenu le 27/05/2006 • Certificat médical compétition.'
+      },
+      {
+        id: 'lic_29',
+        firstName: 'Akofa',
+        lastName: 'AYI',
+        birthDate: '1988-10-28',
+        category: 'Taïso',
+        belt: 'Blanche',
+        stripes: 0,
+        licenseNumber: 'F28101988AYI01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'Non concerné',
+        shiaiPoints: 0,
+        paymentStatus: 'En attente',
+        paymentMethod: 'Chèque',
+        feeAmount: 110,
+        emergencyContact: '07 53 53 26 92 • tiyaklam@yahoo.fr • 66 Rue des Bleuets, Amfreville-la-Mi-Voie',
+        notes: 'Section Taïso • Saison 2026-2027.'
+      },
+      {
+        id: 'lic_4',
+        firstName: 'Oumar',
+        lastName: 'BAKALA',
+        birthDate: '2022-07-22',
+        category: 'Éveil Judo (4-5 ans)',
+        belt: 'Blanche',
+        stripes: 0,
+        licenseNumber: 'M22072022BAKAL01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'Non concerné',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 110,
+        emergencyContact: '07 49 68 89 53 / 06 10 49 50 05 • Bathily.nene76@yahoo.fr • 2 Allée Louise Michel',
+        notes: 'Prise de licence : 04/10/2026 • Questionnaire santé.'
+      },
+      {
+        id: 'lic_30',
+        firstName: 'Benoît',
+        lastName: 'BALUT',
+        birthDate: '1983-08-10',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 1er Dan',
+        stripes: 0,
+        licenseNumber: 'M10081983BALUT01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 46,
+        emergencyContact: '06 62 57 33 92 • benoit_balut@hotmail.fr • 7 Voie Bonaventure, Val-de-Reuil',
+        notes: 'Certificat médical OK FFJDA.'
+      },
+      {
+        id: 'lic_5',
+        firstName: 'Hugo',
+        lastName: 'BARTOLOTTA',
+        birthDate: '2016-08-25',
+        category: 'Poussins',
+        belt: 'Jaune',
+        stripes: 0,
+        licenseNumber: 'M25082016BARTO03',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque + Pass\'Sport',
+        feeAmount: 130,
+        emergencyContact: '06 27 06 61 41 • djbartolotta@free.fr • 3 Rue de Wildau, Amfreville-la-Mi-Voie',
+        notes: 'Prise de licence : 01/10/2026 • Pass\'Sport + Pass Jeunes 76.'
+      },
+      {
+        id: 'lic_6',
+        firstName: 'Jennifer',
+        lastName: 'BARTOLOTTA',
+        birthDate: '1985-01-05',
+        category: 'Taïso',
+        belt: 'Blanche',
+        stripes: 0,
+        licenseNumber: 'F05011985BARTO01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'Non concerné',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Espèces',
+        feeAmount: 110,
+        emergencyContact: '06 27 06 61 41 • djbartolotta@free.fr • 3 Rue de Wildau, Amfreville-la-Mi-Voie',
+        notes: 'Pratique : Taïso • Prise de licence : 04/10/2026.'
+      },
+      {
+        id: 'lic_7',
+        firstName: 'Antoine',
+        lastName: 'BASIRE',
+        birthDate: '2000-11-24',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Marron',
+        stripes: 0,
+        licenseNumber: 'M24112000BASIR01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 40,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 155,
+        emergencyContact: '06 49 59 85 05 • antoine.basire@gmail.com • 10 Résidence Bellevue, Darnétal',
+        notes: 'Certificat médical compétition.'
+      },
+      {
+        id: 'lic_8',
+        firstName: 'Nene',
+        lastName: 'BATHILY',
+        birthDate: '1992-09-05',
+        category: 'Taïso',
+        belt: 'Blanche',
+        stripes: 0,
+        licenseNumber: 'F05091992BATHI01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'Non concerné',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 110,
+        emergencyContact: '06 10 49 50 05 • Bathily.nene76@yahoo.fr • 5 Allée Louise Michel, Amfreville-la-Mi-Voie',
+        notes: 'Pratique : Taïso • Certificat médical sportif.'
+      },
+      {
+        id: 'lic_9',
+        firstName: 'Marion',
+        lastName: 'BEAUPEL',
+        birthDate: '1998-01-21',
+        category: 'Taïso',
+        belt: 'Blanche',
+        stripes: 0,
+        licenseNumber: 'F21011998BEAUP02',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'Non concerné',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 110,
+        emergencyContact: '06 68 36 03 73 • m.mascot@hotmail.fr • 14 Rue des Bleuets, Amfreville-la-Mi-Voie',
+        notes: 'Pratique : Taïso • Prise de licence : 16/10/2026.'
+      },
+      {
+        id: 'lic_10',
+        firstName: 'Erwan',
+        lastName: 'BEAUVAL',
+        birthDate: '1997-08-07',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 2e Dan',
+        stripes: 0,
+        licenseNumber: 'M07081997BEAUV01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 46,
+        emergencyContact: '06 89 37 56 81 • erwan.beauval1@gmail.com • 50 Le Val Saint Martin, Darnétal',
+        notes: 'Fonction : Enseignant(e) • CQP MAM (18/07/2017) • 1er Dan (18/03/2012) • 2e Dan (18/03/2017).'
+      },
+      {
+        id: 'lic_11',
+        firstName: 'Nabil',
+        lastName: 'BEKHTI',
+        birthDate: '1994-11-02',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 1er Dan',
+        stripes: 0,
+        licenseNumber: 'M02111994BEKHT01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 46,
+        emergencyContact: '06 62 54 46 45 • Bekhtinabil6@gmail.com • 5 Av. du Général Leclerc, Déville-lès-Rouen',
+        notes: 'Fonction : Secrétaire Général(e) Club • 1er Dan obtenu le 13/11/2021.'
+      },
+      {
+        id: 'lic_12',
+        firstName: 'Leia',
+        lastName: 'BENDJENNAD',
+        birthDate: '2020-01-13',
+        category: 'Mini-Poussins',
+        belt: 'Blanche-Jaune',
+        stripes: 0,
+        licenseNumber: 'F13012020BENDJ01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 130,
+        emergencyContact: '06 22 13 62 56 / 07 69 96 46 68 • mokeddemnadia@yahoo.fr • 1200 Rue de Mesnil Esnard',
+        notes: 'Amfreville-la-Mi-Voie.'
+      },
+      {
+        id: 'lic_13',
+        firstName: 'Lily',
+        lastName: 'BENOIT',
+        birthDate: '2021-01-20',
+        category: 'Éveil Judo (4-5 ans)',
+        belt: 'Blanche',
+        stripes: 1,
+        licenseNumber: 'F20012021BENOI01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'Non concerné',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 110,
+        emergencyContact: '06 72 74 33 38 • severinne.gehan@orange.fr • 43 Rue des Bleuets',
+        notes: 'Amfreville-la-Mi-Voie.'
+      },
+      {
+        id: 'lic_14',
+        firstName: 'Mael',
+        lastName: 'BENOIT',
+        birthDate: '2018-04-21',
+        category: 'Mini-Poussins',
+        belt: 'Jaune',
+        stripes: 0,
+        licenseNumber: 'M21042018BENOI01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 130,
+        emergencyContact: '06 72 74 33 38 • severinne.gehan@orange.fr • 43 Rue des Bleuets',
+        notes: 'Amfreville-la-Mi-Voie.'
+      },
+      {
+        id: 'lic_15',
+        firstName: 'Quentin',
+        lastName: 'BLONDEL',
+        birthDate: '1999-04-22',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 1er Dan',
+        stripes: 0,
+        licenseNumber: 'M22041999BLOND02',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 155,
+        emergencyContact: '06 08 91 19 37 • Quentingabryel@gmail.com • 51 Allée Eugène Pottier, Cléon',
+        notes: '1er Dan obtenu le 06/06/2015.'
+      },
+      {
+        id: 'lic_16',
+        firstName: 'Nicolas',
+        lastName: 'BOIVIN',
+        birthDate: '1986-08-26',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 1er Dan',
+        stripes: 0,
+        licenseNumber: 'M26081986BOIVI01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Espèces',
+        feeAmount: 155,
+        emergencyContact: '06 85 06 11 01 • nicolas-boivin@hotmail.fr • 3 Route d\'Ymare, St Aubin Celloville',
+        notes: '1er Dan obtenu le 15/10/2012.'
+      },
+      {
+        id: 'lic_17',
+        firstName: 'Kaila',
+        lastName: 'BONIN',
+        birthDate: '2017-04-12',
+        category: 'Poussins',
+        belt: 'Blanche-Jaune',
+        stripes: 1,
+        licenseNumber: 'F12042017BONIN01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'En attente',
+        paymentMethod: 'Chèque',
+        feeAmount: 130,
+        emergencyContact: '06 46 89 96 96 / 07 53 53 26 92 • tiyaklam@yahoo.fr • 66 Rue des Bleuets',
+        notes: 'Prise de licence : 04/10/2026.'
+      },
+      {
+        id: 'lic_18',
+        firstName: 'Clément',
+        lastName: 'BOSSE',
+        birthDate: '1997-04-29',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 1er Dan',
+        stripes: 0,
+        licenseNumber: 'M29041997BOSSE01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 180,
+        emergencyContact: '06 47 32 94 43 • clement.bse@gmail.com • 55B Rue du Mont Gargan, Rouen',
+        notes: '1er Dan obtenu le 07/06/2014.'
+      },
+      {
+        id: 'lic_19',
+        firstName: 'Kayden',
+        lastName: 'BOUHAFS',
+        birthDate: '2021-06-10',
+        category: 'Éveil Judo (4-5 ans)',
+        belt: 'Blanche',
+        stripes: 1,
+        licenseNumber: 'M10062021BOUHA01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'Non concerné',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 130,
+        emergencyContact: '07 80 88 13 39 • Chahrazedsbbas995@gmail.com • 03 Rue Eugène Pottier',
+        notes: 'Amfreville-la-Mi-Voie.'
+      },
+      {
+        id: 'lic_20',
+        firstName: 'Nicolas',
+        lastName: 'BOUIN',
+        birthDate: '1987-05-18',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Marron',
+        stripes: 0,
+        licenseNumber: 'M18051987BOUIN01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 50,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 180,
+        emergencyContact: '07 60 68 43 82 • nicolas.bouin@acceo.eu • 145 Rue de Paris, St Etienne du Rouvray',
+        notes: 'Fonction : Trésorier(e) de Club.'
+      },
+      {
+        id: 'lic_21',
+        firstName: 'Aksel',
+        lastName: 'BOUNOUAL',
+        birthDate: '2020-12-20',
+        category: 'Mini-Poussins',
+        belt: 'Blanche',
+        stripes: 2,
+        licenseNumber: 'M20122020BOUNO01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 145,
+        emergencyContact: 'rafikaarezki@gmail.com • 4 Rue Jules Vallès, Amfreville-la-Mi-Voie',
+        notes: 'Prise de licence : 04/10/2026.'
+      },
+      {
+        id: 'lic_22',
+        firstName: 'Maxime',
+        lastName: 'BOURSIER',
+        birthDate: '1989-07-22',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Bleue',
+        stripes: 0,
+        licenseNumber: 'M22071989BOURS01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 180,
+        emergencyContact: 'blackmax@hotmail.fr • 24 Chemin de la Poterie, Amfreville-la-Mi-Voie',
+        notes: 'Certificat médical sportif en compétition.'
+      },
+      {
+        id: 'lic_23',
+        firstName: 'Noé',
+        lastName: 'CARON',
+        birthDate: '2016-09-05',
+        category: 'Poussins',
+        belt: 'Jaune',
+        stripes: 1,
+        licenseNumber: 'M05092016CARON01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 155,
+        emergencyContact: '06 88 49 02 50 • cedric@ccaron.com • 38 Bis Rue des Bleuets',
+        notes: 'Amfreville-la-Mi-Voie.'
+      },
+      {
+        id: 'lic_24',
+        firstName: 'Morgane',
+        lastName: 'COLLE',
+        birthDate: '1984-12-15',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 1er Dan',
+        stripes: 0,
+        licenseNumber: 'F15121984COLLE01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 180,
+        emergencyContact: '06 17 18 55 66 • morgane.colle@gmail.com • Quai de Lescure',
+        notes: '1er Dan obtenu le 01/12/2002 • Amfreville-la-Mi-Voie.'
+      },
+      {
+        id: 'lic_25',
+        firstName: 'Arnaud',
+        lastName: 'COURBET',
+        birthDate: '1989-04-12',
+        category: 'Cadets/Juniors/Seniors',
+        belt: 'Noire 2e Dan',
+        stripes: 0,
+        licenseNumber: 'M12041989COURB01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 100,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Virement',
+        feeAmount: 180,
+        emergencyContact: '06 18 58 13 00 • arnaudcourbet@hotmail.fr • 7 Rue Antheaume, Rouen',
+        notes: '1er Dan (06/04/2013) • 2e Dan (01/10/2018) • BP (03/07/2019).'
+      },
+      {
+        id: 'lic_26',
+        firstName: 'Norah',
+        lastName: 'CUROT',
+        birthDate: '2020-07-22',
+        category: 'Mini-Poussins',
+        belt: 'Blanche-Jaune',
+        stripes: 0,
+        licenseNumber: 'F22072020CUROT01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 145,
+        emergencyContact: '06 49 17 28 80 • nogazg@gmail.com • 4 Rue du 8 Mai 1945',
+        notes: 'Amfreville-la-Mi-Voie.'
+      },
+      {
+        id: 'lic_27',
+        firstName: 'Honorine',
+        lastName: 'DELAFOSSE',
+        birthDate: '2020-07-18',
+        category: 'Mini-Poussins',
+        belt: 'Blanche-Jaune',
+        stripes: 0,
+        licenseNumber: 'F18072020DELAF01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 145,
+        emergencyContact: 'Mie-e@live.fr • 38 Rue des Bleuets, Amfreville-la-Mi-Voie',
+        notes: 'Prise de licence : 04/10/2026.'
+      },
+      {
+        id: 'lic_28',
+        firstName: 'Appoline',
+        lastName: 'DELESQUE',
+        birthDate: '2017-11-26',
+        category: 'Poussins',
+        belt: 'Jaune',
+        stripes: 0,
+        licenseNumber: 'F26112017DELES01',
+        licenseStatus: 'Validée',
+        medicalStatus: 'Valide',
+        passportStatus: 'À jour',
+        shiaiPoints: 0,
+        paymentStatus: 'Réglée',
+        paymentMethod: 'Chèque',
+        feeAmount: 155,
+        emergencyContact: '07 87 48 59 19 • Julie.hemonnet@hotmail.fr • 81 Rue François Mitterrand',
+        notes: 'Amfreville-la-Mi-Voie.'
+      }
+    ];
+
+    const DEFAULT_DATA = {
+      members: DRIVE_LICENCIES_DATA,
+      weeklySchedule: [],
+      events: [
+        {
+          id: 'cd76_1',
+          title: 'École d\'Arbitrage 76 & Stage Théorie UV4 1er Dan (CD 76)',
+          type: 'Passage de Grades',
+          target: 'Cadets, Juniors, Seniors & Arbitres',
+          date: '2026-12-11',
+          time: '19h00 - 21h30',
+          location: 'Salle de la Dame Blanche, Pavilly (76570)',
+          description: 'Calendrier Officiel Comité 76 Judo — Formation arbitres/commissaires sportifs et validation UV4 1er Dan.',
+          registeredIds: ['lic_7', 'lic_10']
+        },
+        {
+          id: 'e1',
+          title: 'Tournoi Amical d\'Amfreville-la-Mi-Voie',
+          type: 'Tournoi Amical',
+          target: 'Éveil Judo, Mini-Poussins & Poussins',
+          date: '2026-12-13',
+          time: '09h30 - 16h30',
+          location: 'Complexe Sportif & Dojo, 1 Quai Lescure, Amfreville-la-Mi-Voie',
+          description: 'Animation interclubs de fin d\'année organisée par le JCA avec remise de médailles et goûter.',
+          registeredIds: ['lic_1', 'lic_5', 'lic_12', 'lic_14', 'lic_17', 'lic_23', 'lic_28']
+        },
+        {
+          id: 'cd76_2',
+          title: 'Circuit Régional Juniors — Ligue de Normandie / CD 76',
+          type: 'Compétition',
+          target: 'Juniors (2007 - 2009)',
+          date: '2026-12-19',
+          time: '09h00 - 16h30',
+          location: 'Gymnase Municipal, Caudebec-lès-Elbeuf (76320)',
+          description: 'Calendrier Officiel Comité 76 Judo — Passeport sportif et timbre de licence 2026-2027 obligatoires.',
+          registeredIds: ['lic_2', 'lic_15']
+        },
+        {
+          id: 'cd76_3',
+          title: 'Stage Départemental Benjamins & Minimes (CD 76)',
+          type: 'Stage',
+          target: 'Benjamins & Minimes (2013 - 2016)',
+          date: '2026-12-23',
+          time: '09h30 - 16h30',
+          location: 'Dojo Départemental — Comité 76 Judo',
+          description: 'Calendrier Officiel Comité 76 Judo — Regroupement technique et randoris encadrés par l\'ETD 76.',
+          registeredIds: []
+        },
+        {
+          id: 'cd76_4',
+          title: 'Kagami Biraki 76 & Coupe de France Minimes / Cadets (CD 76)',
+          type: 'Compétition',
+          target: 'Minimes, Cadets & Haut-Gradés',
+          date: '2027-01-09',
+          time: '09h00 - 18h00',
+          location: 'Dojo Régional, Forges-les-Eaux (76440)',
+          description: 'Calendrier Officiel Comité 76 Judo — Cérémonie des vœux du Comité 76 et sélections nationales.',
+          registeredIds: ['lic_10', 'lic_25']
+        },
+        {
+          id: 'cd76_5',
+          title: 'Tournoi Individuel Judo Bushido Saint-Léger-du-Bourg-Denis',
+          type: 'Compétition',
+          target: 'Mini-Poussins, Poussins & Benjamins',
+          date: '2027-01-22',
+          time: '17h30 - 20h30',
+          location: 'Salle Ostermeyer, Saint-Léger-du-Bourg-Denis (76160)',
+          description: 'Calendrier Officiel Comité 76 Judo — Rencontre de proximité à 10 min d\'Amfreville-la-Mi-Voie.',
+          registeredIds: ['lic_1', 'lic_5', 'lic_14', 'lic_23', 'lic_28']
+        },
+        {
+          id: 'cd76_6',
+          title: 'Interclubs de Saint-Martin-en-Campagne (CD 76)',
+          type: 'Tournoi Amical',
+          target: 'Éveil Judo, Mini-Poussins, Poussins, Benjamins & Minimes',
+          date: '2027-01-23',
+          time: '09h30 - 17h00',
+          location: 'Gymnase Pino Olivieri, Petit-Caux / Saint-Martin-en-Campagne',
+          description: 'Calendrier Officiel Comité 76 Judo — Tournoi éducatif ouvert de la catégorie Éveil Judo aux Minimes.',
+          registeredIds: ['lic_4', 'lic_13', 'lic_19', 'lic_26', 'lic_27']
+        }
+      ],
+      attendanceLogs: [
+        { id: 'att1', date: '2026-12-02', courseId: 'c6', records: { lic_1: 'present', lic_5: 'present', lic_17: 'present', lic_23: 'present', lic_28: 'present' } },
+        { id: 'att2', date: '2026-12-01', courseId: 'c1', records: { lic_12: 'present', lic_14: 'present', lic_21: 'present', lic_26: 'present', lic_27: 'present' } },
+        { id: 'att3', date: '2026-12-03', courseId: 'c7', records: { lic_6: 'present', lic_8: 'present', lic_9: 'present' } }
+      ],
+      lessonPlans: [
+        {
+          id: 'lp1',
+          title: 'Fondamentaux O-Goshi & Immobilisation Hon-Gesa-Gatame',
+          group: 'Poussins',
+          date: '2026-12-09',
+          techniques: ['O-Goshi', 'Hon-Gesa-Gatame', 'Ushiro-Ukemi'],
+          content: '1. Échauffement ludique et éducatifs de chutes arrière (15 min)\n2. Déséquilibre arrière/avant et placement de hanche sur O-Goshi (20 min)\n3. Transition debout-sol vers Hon-Gesa-Gatame (20 min)\n4. Randori éducatif au sol et salut (15 min).'
+        },
+        {
+          id: 'lp2',
+          title: 'Motricité, Équilibre & Jeux d\'Opposition (La Tortue)',
+          group: 'Éveil Judo (4-5 ans)',
+          date: '2026-12-09',
+          techniques: ['Chute assise', 'Retournement tortue', 'Salut Ritsurei'],
+          content: '1. Rituel du salut et parcours motricité sur tatami (15 min)\n2. Jeu de la tortue : retourner son partenaire avec contrôle (20 min)\n3. Retour au calme et histoire du code moral (10 min).'
+        }
+      ],
+      techniques: [
+        { name: 'O-Goshi', japanese: '大腰', category: 'Nage-waza (Hanches)', belt: 'Blanche-Jaune', desc: 'Grande projection de hanche : saisir la ceinture dans le dos et soulever le partenaire sur les hanches.' },
+        { name: 'O-Soto-Gari', japanese: '大外刈', category: 'Nage-waza (Jambes)', belt: 'Blanche-Jaune', desc: 'Grand fauchage extérieur : déséquilibrer sur le talon arrière et faucher la jambe d\'appui.' },
+        { name: 'Ippon-Seoi-Nage', japanese: '一本背負投', category: 'Nage-waza (Épaules)', belt: 'Jaune', desc: 'Projection par-dessus l\'épaule en verrouillant le bras du partenaire sous l\'aisselle.' },
+        { name: 'Tai-Otoshi', japanese: '体落', category: 'Nage-waza (Mains)', belt: 'Jaune-Orange', desc: 'Renversement du corps : barrage bas devant la cheville avec traction dynamique des deux mains.' },
+        { name: 'Uchi-Mata', japanese: '内股', category: 'Nage-waza (Jambes)', belt: 'Verte', desc: 'Fauchage à l\'intérieur de la cuisse : technique phare exigeant un fort engagement de hanche.' },
+        { name: 'Hon-Gesa-Gatame', japanese: '本袈裟固', category: 'Ne-waza (Immobilisation)', belt: 'Blanche-Jaune', desc: 'Contrôle fondamental par le travers en enserrant la tête et le bras du partenaire.' }
+      ],
+      transactions: [
+        { id: 't1', date: '2026-09-12', type: 'recette', category: 'Cotisations', label: 'Encaissement lot cotisations rentrée (77 licenciés FFJDA)', amount: 4250.00 },
+        { id: 't2', date: '2026-10-04', type: 'recette', category: 'Pass\'Sport', label: 'Remboursement État dispositifs Pass\'Sport', amount: 650.00 },
+        { id: 't3', date: '2026-10-18', type: 'depense', category: 'Licences FFJDA', label: 'Bordereau licences FFJDA Ligue de Normandie', amount: 1840.00 },
+        { id: 't4', date: '2026-11-05', type: 'recette', category: 'Subventions', label: 'Subvention municipale Ville d\'Amfreville-la-Mi-Voie', amount: 1500.00 },
+        { id: 't5', date: '2026-11-21', type: 'depense', category: 'Matériel & Ceintures', label: 'Achat lot ceintures bicolores & barrettes', amount: 148.50 },
+        { id: 't6', date: '2026-12-01', type: 'recette', category: 'Événements & Buvette', label: 'Préventes buvette & tombola Tournoi d\'Amfreville', amount: 215.00 }
+      ],
+      inventory: [
+        { id: 'inv1', name: 'Judogi Prêt Enfant 110 cm', category: 'Kimonos de prêt', stock: 5, minStock: 3, price: 25 },
+        { id: 'inv2', name: 'Judogi Prêt Enfant 130 cm', category: 'Kimonos de prêt', stock: 4, minStock: 3, price: 30 },
+        { id: 'inv3', name: 'Judogi Prêt Ado/Adulte 160-170 cm', category: 'Kimonos de prêt', stock: 3, minStock: 2, price: 45 },
+        { id: 'inv4', name: 'Ceintures Bicolores (Blanche-Jaune / Jaune-Orange)', category: 'Grades & Ceintures', stock: 14, minStock: 6, price: 6 },
+        { id: 'inv5', name: 'Ceintures Unies (Jaune, Orange, Verte, Bleue)', category: 'Grades & Ceintures', stock: 11, minStock: 5, price: 6 },
+        { id: 'inv6', name: 'Écussons Brodés Judo Club Amfrevillais', category: 'Boutique Club', stock: 22, minStock: 10, price: 5 }
+      ]
+    };
+
+    // État global
+    let appState = loadState();
+    let currentView = 'dashboard';
+    let memberFilters = { search: '', category: 'ALL', payment: 'ALL' };
+    let eventTypeFilter = 'ALL';
+    let selectedCourseId = appState.weeklySchedule[0]?.id || 'c1';
+    let selectedAttendanceDate = new Date().toISOString().split('T')[0];
+
+    // État Chronomètre & Arbitrage Shiai
+    let shiaiState = {
+      duration: 180,
+      remaining: 180,
+      running: false,
+      intervalId: null,
+      white: { name: 'Combattant Blanc (Shiro)', ippon: 0, wazaari: 0, shido: 0 },
+      red: { name: 'Combattant Rouge (Aka)', ippon: 0, wazaari: 0, shido: 0 },
+      osaekomiActive: false,
+      osaekomiSeconds: 0,
+      osaekomiTarget: null,
+      osaekomiInterval: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.inventory) parsed.inventory = DEFAULT_DATA.inventory;
+          if (!localStorage.getItem('jca_schedule_cleared_v1')) {
+            parsed.weeklySchedule = [];
+            localStorage.setItem('jca_schedule_cleared_v1', '1');
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          }
+          return parsed;
+        }
+      } catch (e) {
+        console.error('Erreur chargement localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateSidebarBadges();
+      } catch (e) {
+        console.error('Erreur sauvegarde localStorage:', e);
+      }
+    }
+
+    function updateSidebarBadges() {
+      const badge = document.getElementById('nav-badge-adherents');
+      if (badge) badge.textContent = appState.members.length;
+    }
+
+    // =========================================================================
+    // NAVIGATION & UI HELPERS
+    // =========================================================================
+    const VIEW_META = {
+      dashboard: { title: 'Tableau de bord', subtitle: 'Indicateurs clés, prochains cours et alertes administratives du JCA' },
+      adherents: { title: 'Adhérents & Licences', subtitle: 'Gestion des judokas, grades, certificats médicaux et attestations' },
+      cours: { title: 'Cours Hebdomadaires Dojo', subtitle: 'Planning des entraînements par jour, section et tatami au Dojo Municipal' },
+      grades: { title: 'Grades', subtitle: 'Noms et grades associés depuis le fichier Drive liste_licencies_6_12_2026' },
+      planning: { title: 'Calendrier CD 76', subtitle: 'Dates officielles Comité Seine-Maritime Judo, tournois et stages' },
+      presences: { title: 'Appel sur Tatami', subtitle: 'Pointage tactile rapide par créneau et suivi d\'assiduité' },
+      pedagogie: { title: 'Pédagogie & Séances', subtitle: 'Fiches de préparation des cours et répertoire technique FFJDA' },
+      finances: { title: 'Cotisations', subtitle: 'Règlement en ligne des cotisations via la plateforme sécurisée Monetico' },
+      equipement: { title: 'Kimonos & Matériel', subtitle: 'Suivi des judogis de prêt, stock de ceintures et écussons JCA' },
+      chrono: { title: 'Chrono & Score Tatami', subtitle: 'Tableau d\'arbitrage officiel FFJDA (Ippon, Waza-ari, Shido, Osaekomi)' }
+    };
+
+    function navigateTo(view) {
+      currentView = view;
+      document.getElementById('page-title').textContent = VIEW_META[view].title;
+      document.getElementById('page-subtitle').textContent = VIEW_META[view].subtitle;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isTarget = btn.dataset.nav === view;
+        btn.className = isTarget
+          ? 'nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-semibold transition-all bg-rose-600 text-white shadow-sm shadow-rose-600/20'
+          : 'nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all';
+      });
+
+      const primaryTabs = ['dashboard', 'adherents', 'presences', 'planning'];
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        const tabKey = btn.dataset.mobileNav;
+        const isActive = tabKey === view || (tabKey === 'more' && !primaryTabs.includes(view));
+        btn.className = isActive
+          ? 'mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-rose-600 bg-rose-50/90 font-bold transition'
+          : 'mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl text-slate-500 hover:text-slate-900 font-semibold transition';
+      });
+
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileMenu();
+      }
+
+      renderCurrentView();
+    }
+
+    function toggleMobileMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('mobile-overlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-slate-900 text-white border-slate-700'
+        : type === 'warning'
+        ? 'bg-amber-600 text-white border-amber-400'
+        : 'bg-rose-600 text-white border-rose-400';
+      const icon = type === 'success' ? 'check-circle-2' : 'info';
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl border ${colors} text-sm font-medium animate-fade-in`;
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function renderBeltBadge(belt, stripes = 0) {
+      const styles = {
+        'Blanche': 'bg-white border border-slate-300 text-slate-700',
+        'Blanche-Jaune': 'belt-bicolore-blanche-jaune border border-amber-300 text-slate-900',
+        'Jaune': 'bg-yellow-400 text-slate-900',
+        'Jaune-Orange': 'belt-bicolore-jaune-orange text-slate-900',
+        'Orange': 'bg-orange-500 text-white',
+        'Orange-Verte': 'belt-bicolore-orange-verte text-white',
+        'Verte': 'bg-emerald-600 text-white',
+        'Bleue': 'bg-blue-600 text-white',
+      'Marron': 'bg-amber-900 text-white',
+      'Noire 1er Dan': 'bg-slate-950 text-amber-400 border border-amber-500/40',
+      'Noire 2e Dan': 'bg-slate-950 text-amber-400 border border-amber-500/40',
+      'Noire 3e Dan': 'bg-slate-950 text-amber-400 border border-amber-500/40',
+      'Noire 4e Dan': 'bg-slate-950 text-amber-400 border border-amber-500/40'
+    };
+      const cls = styles[belt] || 'bg-slate-200 text-slate-800';
+      let stripesHtml = '';
+      if (stripes > 0) {
+        stripesHtml = `<span class="inline-flex items-center gap-0.5 ml-1.5 px-1 py-0.5 rounded bg-black/15">`;
+        for (let i = 0; i < stripes; i++) {
+          stripesHtml += `<span class="w-1 h-2.5 bg-red-600 rounded-xs inline-block"></span>`;
+        }
+        stripesHtml += `</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold shadow-2xs ${cls}">${belt}${stripesHtml}</span>`;
+    }
+
+    function formatDateFr(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function calculateMemberAttendanceRate(memberId) {
+      let total = 0, present = 0;
+      appState.attendanceLogs.forEach(log => {
+        if (log.records && log.records[memberId]) {
+          total++;
+          if (log.records[memberId] === 'present') present++;
+        }
+      });
+      return total === 0 ? null : Math.round((present / total) * 100);
+    }
+
+    // =========================================================================
+    // RENDU DES VUES
+    // =========================================================================
+    function renderCurrentView() {
+      const container = document.getElementById('app-content');
+      switch (currentView) {
+        case 'dashboard': renderDashboard(container); break;
+        case 'adherents': renderAdherents(container); break;
+        case 'cours': renderCoursHebdomadaires(container); break;
+        case 'grades': renderGrades(container); break;
+        case 'planning': renderPlanning(container); break;
+        case 'presences': renderPresences(container); break;
+        case 'pedagogie': renderPedagogie(container); break;
+        case 'finances': renderFinances(container); break;
+        case 'equipement': renderEquipement(container); break;
+        case 'chrono': renderChrono(container); break;
+      }
+      lucide.createIcons();
+    }
+
+    // 1. TABLEAU DE BORD
+    function renderDashboard(container) {
+      const totalMembers = appState.members.length;
+      const validLicenses = appState.members.filter(m => m.licenseStatus === 'Validée').length;
+      const paidMembers = appState.members.filter(m => m.paymentStatus === 'Réglée').length;
+      const pendingPayments = appState.members.filter(m => m.paymentStatus !== 'Réglée');
+      const missingMedicals = appState.members.filter(m => m.medicalStatus !== 'Valide');
+
+      const upcomingEvents = [...appState.events].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+      const monthlyBars = [
+        { month: 'Sep', val: 84 },
+        { month: 'Oct', val: 91 },
+        { month: 'Nov', val: 88 },
+        { month: 'Déc', val: 95 },
+        { month: 'Jan', val: 90 },
+        { month: 'Fév', val: 93 }
+      ];
+
+      container.innerHTML = `
+        <!-- Raccourcis rapides sur mobile -->
+        <div class="grid grid-cols-2 sm:hidden gap-2.5">
+          <button onclick="navigateTo('presences')" class="p-3.5 rounded-2xl bg-slate-900 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs">
+            <i data-lucide="clipboard-check" class="w-4 h-4 text-rose-400"></i>
+            <span>Appel sur Tatami</span>
+          </button>
+          <button onclick="navigateTo('chrono')" class="p-3.5 rounded-2xl bg-white border border-slate-200 text-slate-900 font-bold text-xs flex items-center justify-center gap-2 shadow-2xs">
+            <i data-lucide="timer" class="w-4 h-4 text-rose-600"></i>
+            <span>Chrono Arbitrage</span>
+          </button>
+        </div>
+
+        <!-- Cartes KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div onclick="navigateTo('adherents')" class="cursor-pointer rounded-3xl bg-gradient-to-br from-rose-600 via-rose-700 to-rose-900 text-white p-5 sm:p-6 shadow-lg shadow-rose-900/15 transition hover:-translate-y-0.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-100">Judokas Licenciés</span>
+              <div class="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center">
+                <i data-lucide="users" class="w-4 h-4 text-white"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2.5">
+              <span class="font-display font-extrabold text-3xl sm:text-4xl">${totalMembers}</span>
+              <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">6 sections</span>
+            </div>
+            <p class="text-xs text-rose-100 mt-2">Affilié France Judo • Comité 76</p>
+          </div>
+
+          <div onclick="navigateTo('adherents')" class="cursor-pointer card-modern p-5 sm:p-6">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Licences FFJDA</span>
+              <div class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="font-display font-extrabold text-3xl text-slate-900">${validLicenses}<span class="text-lg text-slate-400">/${totalMembers}</span></span>
+              <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">${Math.round((validLicenses / Math.max(totalMembers, 1)) * 100)}%</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-2">${totalMembers - validLicenses} dossier(s) en cours</p>
+          </div>
+
+          <div onclick="navigateTo('finances')" class="cursor-pointer card-modern p-5 sm:p-6">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Cotisations</span>
+              <div class="w-9 h-9 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="font-display font-extrabold text-2xl text-slate-900">Monetico</span>
+              <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">En ligne</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-2">${paidMembers}/${totalMembers} dossiers validés</p>
+          </div>
+          <div onclick="navigateTo('cours')" class="cursor-pointer card-modern p-5 sm:p-6">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Cours Dojo</span>
+              <div class="w-9 h-9 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="font-display font-extrabold text-3xl text-slate-900">${appState.weeklySchedule.length}</span>
+              <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">créneaux</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-2">Du mardi au samedi • 1 Quai Lescure</p>
+          </div>
+        </div>
+
+        <!-- Grille Principale -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Colonne 2/3 : Calendrier CD 76 & Graphique -->
+          <div class="lg:col-span-2 space-y-5">
+            <div class="card-modern p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-base text-slate-900">Prochaines Dates — Comité 76 & Club</h3>
+                  <p class="text-xs text-slate-500">Calendrier officiel Seine-Maritime Judo 2026-2027</p>
+                </div>
+                <button onclick="navigateTo('planning')" class="text-xs font-bold text-rose-600 hover:underline">Tout voir →</button>
+              </div>
+              <div class="space-y-2.5">
+                ${upcomingEvents.map(ev => `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                      <div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center shrink-0">
+                        <span class="text-[9px] uppercase font-bold text-rose-400">${new Date(ev.date).toLocaleDateString('fr-FR', { month: 'short' })}</span>
+                        <span class="font-display font-extrabold text-sm leading-none">${ev.date.split('-')[2]}</span>
+                      </div>
+                      <div>
+                        <span class="text-[11px] font-bold text-rose-600">${ev.type} • ${ev.time}</span>
+                        <h4 class="font-bold text-sm text-slate-900">${ev.title}</h4>
+                        <p class="text-xs text-slate-500">${ev.location}</p>
+                      </div>
+                    </div>
+                    <button onclick="openEventRegistrationModal('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-800 shrink-0 self-end sm:self-center">
+                      ${(ev.registeredIds || []).length} inscrit(s)
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Graphique Assiduité -->
+            <div class="card-modern p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-base text-slate-900">Assiduité Mensuelle au Dojo</h3>
+                  <p class="text-xs text-slate-500">Taux de présence moyen sur le tatami (%)</p>
+                </div>
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">91% moyenne</span>
+              </div>
+              <div class="grid grid-cols-6 gap-3 items-end h-36 pt-4">
+                ${monthlyBars.map(b => `
+                  <div class="flex flex-col items-center gap-2 h-full justify-end">
+                    <span class="text-[11px] font-bold text-slate-700">${b.val}%</span>
+                    <div class="w-full max-w-[36px] rounded-xl bg-gradient-to-t from-rose-600 to-rose-400 transition-all" style="height: ${b.val}%"></div>
+                    <span class="text-xs font-semibold text-slate-500">${b.month}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Colonne 1/3 : Effectifs & Alertes -->
+          <div class="space-y-5">
+            <div class="card-modern p-5 sm:p-6">
+              <h3 class="font-display font-bold text-base text-slate-900 mb-3">Effectifs par Section</h3>
+              <div class="space-y-3">
+                ${['Éveil Judo (4-5 ans)', 'Mini-Poussins', 'Poussins', 'Benjamins/Minimes', 'Cadets/Juniors/Seniors', 'Taïso'].map(cat => {
+                  const count = appState.members.filter(m => m.category === cat).length;
+                  const pct = Math.round((count / Math.max(totalMembers, 1)) * 100);
+                  return `
+                    <div>
+                      <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-slate-700">${cat}</span>
+                        <span class="text-slate-900 font-bold">${count}</span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-rose-600 rounded-full" style="width: ${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="card-modern p-5 sm:p-6">
+              <h3 class="font-display font-bold text-base text-slate-900 mb-3">Alertes Suivi Dossiers</h3>
+              ${missingMedicals.length === 0 && pendingPayments.length === 0 ? `
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-xs font-semibold text-emerald-800">
+                  Tous les dossiers médicaux et règlements sont à jour !
+                </div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${missingMedicals.map(m => `
+                    <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200/70 flex items-center justify-between gap-2">
+                      <div>
+                        <p class="font-bold text-xs text-slate-900">${m.firstName} ${m.lastName}</p>
+                        <p class="text-[11px] text-rose-700">CM/QS : ${m.medicalStatus}</p>
+                      </div>
+                      <button onclick="openMemberModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white text-xs font-bold text-rose-700 border border-rose-200">Voir</button>
+                    </div>
+                  `).join('')}
+                  ${pendingPayments.map(m => `
+                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-between gap-2">
+                      <div>
+                        <p class="font-bold text-xs text-slate-900">${m.firstName} ${m.lastName}</p>
+                        <p class="text-[11px] text-amber-800">Cotisation : ${m.paymentStatus}</p>
+                      </div>
+                      <button onclick="markMemberPaid('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white text-xs font-bold text-amber-800 border border-amber-200">Valider</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. ADHÉRENTS & LICENCES FFJDA
+    function renderAdherents(container) {
+      const filtered = appState.members.filter(m => {
+        const q = memberFilters.search.toLowerCase();
+        const matchSearch = !q ||
+          `${m.firstName} ${m.lastName}`.toLowerCase().includes(q) ||
+          (m.licenseNumber || '').toLowerCase().includes(q) ||
+          (m.belt || '').toLowerCase().includes(q);
+        const matchCat = memberFilters.category === 'ALL' || m.category === memberFilters.category;
+        const matchPay = memberFilters.payment === 'ALL' || m.paymentStatus === memberFilters.payment;
+        return matchSearch && matchCat && matchPay;
+      });
+
+      container.innerHTML = `
+        <div class="card-modern p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">
+                <i data-lucide="folder-check" class="w-3.5 h-3.5"></i> ${gradesSourceLabel}
+              </span>
+              <p class="text-xs text-slate-500 mt-1">Synchronisez l'intégralité des 77 licenciés FFJDA en sélectionnant votre fichier Excel Drive.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Synchroniser liste_licencies_06_12_2026 (.xlsx)</span>
+                <input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importGradesFromDriveFile(event)" class="hidden" />
+              </label>
+              <a href="https://drive.google.com/drive/search?q=liste_licencies_06_12_2026" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Drive</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="flex flex-col lg:flex-row gap-3 justify-between">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" value="${memberFilters.search}" oninput="memberFilters.search = this.value; renderCurrentView()" placeholder="Rechercher un judoka, n° licence FFJDA, grade..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select onchange="memberFilters.category = this.value; renderCurrentView()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white font-medium">
+                <option value="ALL" ${memberFilters.category === 'ALL' ? 'selected' : ''}>Toutes catégories</option>
+                <option value="Éveil Judo (4-5 ans)" ${memberFilters.category === 'Éveil Judo (4-5 ans)' ? 'selected' : ''}>Éveil Judo (4-5 ans)</option>
+                <option value="Mini-Poussins" ${memberFilters.category === 'Mini-Poussins' ? 'selected' : ''}>Mini-Poussins</option>
+                <option value="Poussins" ${memberFilters.category === 'Poussins' ? 'selected' : ''}>Poussins</option>
+                <option value="Benjamins/Minimes" ${memberFilters.category === 'Benjamins/Minimes' ? 'selected' : ''}>Benjamins/Minimes</option>
+                <option value="Cadets/Juniors/Seniors" ${memberFilters.category === 'Cadets/Juniors/Seniors' ? 'selected' : ''}>Cadets/Juniors/Seniors</option>
+                <option value="Taïso" ${memberFilters.category === 'Taïso' ? 'selected' : ''}>Taïso</option>
+              </select>
+              <button onclick="exportMembersCSV()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+          <div class="text-xs text-slate-500">
+            <strong>${filtered.length}</strong> licencié(s) affiché(s) sur ${appState.members.length}
+          </div>
+        </div>
+
+        <div class="card-modern overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">Judoka</th>
+                  <th class="py-3.5 px-4">Catégorie</th>
+                  <th class="py-3.5 px-4">Grade</th>
+                  <th class="py-3.5 px-4">Licence FFJDA</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                ${filtered.map(m => `
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3.5 px-4">
+                      <p class="font-bold text-slate-900">${m.firstName} ${m.lastName}</p>
+                      <p class="text-xs text-slate-500">Né(e) le ${formatDateFr(m.birthDate)}</p>
+                    </td>
+                    <td class="py-3.5 px-4">
+                      <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">${m.category}</span>
+                    </td>
+                    <td class="py-3.5 px-4">${renderBeltBadge(m.belt, m.stripes)}</td>
+                    <td class="py-3.5 px-4">
+                      <span class="font-mono text-xs text-slate-600 block">${m.licenseNumber || 'En cours'}</span>
+                      <span class="text-[11px] font-bold text-emerald-600">${m.licenseStatus}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <button onclick="openCertificateModal('${m.id}')" title="Attestation PDF" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600"><i data-lucide="file-text" class="w-4 h-4"></i></button>
+                        <button onclick="openMemberModal('${m.id}')" title="Modifier" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button onclick="deleteMember('${m.id}')" title="Supprimer" class="p-2 rounded-xl hover:bg-rose-50 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. COURS HEBDOMADAIRES DOJO
+    function renderCoursHebdomadaires(container) {
+      const daysOrder = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+      const activeDays = daysOrder.filter(d => appState.weeklySchedule.some(s => s.day === d));
+
+      container.innerHTML = `
+        <div class="card-modern p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Dojo Municipal • 1 Quai Lescure, Amfreville-la-Mi-Voie
+            </span>
+            <h2 class="font-display font-bold text-lg text-slate-900 mt-1">Planning Hebdomadaire des Entraînements</h2>
+            <p class="text-xs text-slate-500">${appState.weeklySchedule.length} créneau(x) programmé(s)</p>
+          </div>
+          <button onclick="openCourseModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-2 self-start sm:self-center shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Ajouter un créneau</span>
+          </button>
+        </div>
+
+        ${activeDays.length === 0 ? `
+          <div class="card-modern p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="calendar-off" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-base text-slate-900">Aucun cours hebdomadaire programmé</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Les créneaux du mardi au samedi ont été supprimés. Cliquez sur « Ajouter un créneau » pour créer de nouveaux horaires.</p>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${activeDays.map(day => {
+              const slots = appState.weeklySchedule.filter(s => s.day === day);
+              return `
+                <div class="card-modern p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                      <h3 class="font-display font-bold text-base text-slate-900">${day}</h3>
+                      <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">${slots.length} cours</span>
+                    </div>
+                    <div class="space-y-3">
+                      ${slots.map(s => {
+                        const count = appState.members.filter(m => m.category === s.group).length;
+                        return `
+                          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2">
+                            <div class="flex items-center justify-between text-xs font-bold">
+                              <span class="text-rose-600 flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${s.time}
+                              </span>
+                              <span class="text-slate-400">${s.room}</span>
+                            </div>
+                            <p class="font-bold text-sm text-slate-900">${s.group}</p>
+                            <div class="flex items-center justify-between text-xs text-slate-500">
+                              <span>${s.coach}</span>
+                              <span class="font-semibold text-slate-700">${count} inscrit(s)</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between">
+                              <button onclick="quickTakeAttendance('${s.id}')" class="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1">
+                                <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Faire l'appel →
+                              </button>
+                              <button onclick="deleteCourse('${s.id}')" title="Supprimer ce créneau" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                              </button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    // 4. GRADES (PRÉSENTATION TABLEAU NOM + GRADE ASSOCIÉ DEPUIS DRIVE liste_licencies_06_12_2026.xlsx)
+    let gradesSearchQuery = '';
+    let gradesSourceLabel = 'Fichier Drive : liste_licencies_06_12_2026.xlsx';
+
+    function normalizeHeaderKey(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+
+    function computeCategoryFromBirthAndPratique(birthIso, pratique) {
+      if (String(pratique || '').toLowerCase().includes('taiso') || String(pratique || '').toLowerCase().includes('taïso')) {
+        return 'Taïso';
+      }
+      const year = parseInt(String(birthIso || '2016').slice(0, 4), 10);
+      if (year >= 2021) return 'Éveil Judo (4-5 ans)';
+      if (year >= 2018) return 'Mini-Poussins';
+      if (year >= 2016) return 'Poussins';
+      if (year >= 2012) return 'Benjamins/Minimes';
+      return 'Cadets/Juniors/Seniors';
+    }
+
+    function parseFrenchDateToIso(frDate) {
+      const m = String(frDate || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return '2016-01-01';
+    }
+
+    function normalizeBeltFromDrive(rawBelt) {
+      if (!rawBelt) return 'Blanche';
+      const val = String(rawBelt).trim();
+      const lower = val.toLowerCase();
+      if (lower.includes('blanche') && lower.includes('jaune')) return 'Blanche-Jaune';
+      if (lower.includes('jaune') && lower.includes('orange')) return 'Jaune-Orange';
+      if (lower.includes('orange') && lower.includes('verte')) return 'Orange-Verte';
+      if (lower.includes('blanche')) return 'Blanche';
+      if (lower.includes('jaune')) return 'Jaune';
+      if (lower.includes('orange')) return 'Orange';
+      if (lower.includes('verte')) return 'Verte';
+      if (lower.includes('bleue')) return 'Bleue';
+      if (lower.includes('marron')) return 'Marron';
+      if (lower.includes('4')) return 'Noire 4e Dan';
+      if (lower.includes('3')) return 'Noire 3e Dan';
+      if (lower.includes('2')) return 'Noire 2e Dan';
+      if (lower.includes('noire') || lower.includes('1er dan') || lower.includes('dan')) return 'Noire 1er Dan';
+      return val;
+    }
+
+    function processImportedRowsFromFFJDA(rowsMatrix, fileName) {
+      if (!rowsMatrix || rowsMatrix.length < 2) {
+        showToast('Fichier vide ou format non reconnu.', 'warning');
+        return;
+      }
+      const headers = rowsMatrix[0].map(h => normalizeHeaderKey(h));
+      const idxLast = headers.findIndex(h => h === 'nom' || h.includes('nom'));
+      const idxFirst = headers.findIndex(h => h === 'prenom' || h.includes('prenom'));
+      const idxBirth = headers.findIndex(h => h.includes('naissance'));
+      const idxLic = headers.findIndex(h => h === 'licence' || h.includes('numero licence'));
+      const idxPratique = headers.findIndex(h => h.includes('pratique'));
+      const idxGrade = headers.findIndex(h => h.includes('grade') || h.includes('ceinture'));
+      const idxDan1 = headers.findIndex(h => h === 'dan1');
+      const idxDan2 = headers.findIndex(h => h === 'dan2');
+      const idxDan3 = headers.findIndex(h => h === 'dan3');
+      const idxDan4 = headers.findIndex(h => h === 'dan4');
+      const idxTel = headers.findIndex(h => h.includes('portable') || h.includes('tel'));
+      const idxEmail = headers.findIndex(h => h === 'email');
+
+      if (idxLast === -1) {
+        showToast('Colonne NOM introuvable dans le fichier.', 'warning');
+        return;
+      }
+
+      let updatedCount = 0;
+      let addedCount = 0;
+
+      rowsMatrix.slice(1).forEach((cols, i) => {
+        const lastName = String(cols[idxLast] || '').trim().toUpperCase();
+        const firstNameRaw = idxFirst !== -1 ? String(cols[idxFirst] || '').trim() : '';
+        const firstName = firstNameRaw
+          ? firstNameRaw.charAt(0).toUpperCase() + firstNameRaw.slice(1).toLowerCase()
+          : 'Judoka';
+        if (!lastName) return;
+
+        // Détermination automatique du grade à partir des colonnes DAN4..DAN1 ou Grade
+        let detectedBelt = null;
+        if (idxDan4 !== -1 && String(cols[idxDan4] || '').trim()) detectedBelt = 'Noire 4e Dan';
+        else if (idxDan3 !== -1 && String(cols[idxDan3] || '').trim()) detectedBelt = 'Noire 3e Dan';
+        else if (idxDan2 !== -1 && String(cols[idxDan2] || '').trim()) detectedBelt = 'Noire 2e Dan';
+        else if (idxDan1 !== -1 && String(cols[idxDan1] || '').trim()) detectedBelt = 'Noire 1er Dan';
+        else if (idxGrade !== -1 && String(cols[idxGrade] || '').trim()) detectedBelt = normalizeBeltFromDrive(cols[idxGrade]);
+
+        const birthIso = idxBirth !== -1 ? parseFrenchDateToIso(cols[idxBirth]) : '2016-01-01';
+        const pratique = idxPratique !== -1 ? String(cols[idxPratique] || 'Judo') : 'Judo';
+        const licenseNum = idxLic !== -1 ? String(cols[idxLic] || '').trim() : '';
+        const tel = idxTel !== -1 ? String(cols[idxTel] || '').trim() : '';
+        const mail = idxEmail !== -1 ? String(cols[idxEmail] || '').trim() : '';
+        const contact = [tel, mail].filter(Boolean).join(' • ') || 'Import FFJDA Drive';
+
+        const existing = appState.members.find(m =>
+          (licenseNum && m.licenseNumber === licenseNum) ||
+          (m.lastName.toLowerCase() === lastName.toLowerCase() && m.firstName.toLowerCase() === firstName.toLowerCase())
+        );
+
+        if (existing) {
+          if (detectedBelt) existing.belt = detectedBelt;
+          if (licenseNum) existing.licenseNumber = licenseNum;
+          if (idxBirth !== -1 && cols[idxBirth]) existing.birthDate = birthIso;
+          existing.licenseStatus = 'Validée';
+          updatedCount++;
+        } else {
+          appState.members.push({
+            id: 'drv_' + Date.now() + '_' + i,
+            firstName,
+            lastName,
+            birthDate: birthIso,
+            category: computeCategoryFromBirthAndPratique(birthIso, pratique),
+            belt: detectedBelt || 'Blanche',
+            stripes: 0,
+            licenseNumber: licenseNum,
+            licenseStatus: 'Validée',
+            medicalStatus: 'Valide',
+            passportStatus: 'À jour',
+            shiaiPoints: detectedBelt && detectedBelt.startsWith('Noire') ? 100 : 0,
+            paymentStatus: 'Réglée',
+            paymentMethod: 'Chèque',
+            feeAmount: 155,
+            emergencyContact: contact,
+            notes: `Importé depuis ${fileName}`
+          });
+          addedCount++;
+        }
+      });
+
+      gradesSourceLabel = `Fichier synchronisé : ${fileName}`;
+      saveState();
+      renderCurrentView();
+      showToast(`Synchronisation terminée : ${updatedCount} mis à jour, ${addedCount} ajoutés !`);
+    }
+
+    function importGradesFromDriveFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const isExcel = file.name.endsWith('.xlsx') || file.name.endsWith('.xls');
+
+      if (isExcel && typeof XLSX !== 'undefined') {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, raw: false });
+          processImportedRowsFromFFJDA(matrix, file.name);
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const text = e.target.result;
+          const sep = text.includes(';') ? ';' : ',';
+          const matrix = text
+            .split(/\r?\n/)
+            .filter(l => l.trim().length > 0)
+            .map(l => l.split(sep).map(c => c.replace(/^"|"$/g, '').trim()));
+          processImportedRowsFromFFJDA(matrix, file.name);
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+    }
+
+    function renderGrades(container) {
+      const q = gradesSearchQuery.toLowerCase();
+      const filteredMembers = appState.members
+        .filter(m => !q || `${m.lastName} ${m.firstName} ${m.belt}`.toLowerCase().includes(q))
+        .sort((a, b) => a.lastName.localeCompare(b.lastName));
+
+      container.innerHTML = `
+        <div class="card-modern p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">
+                <i data-lucide="folder-check" class="w-3.5 h-3.5"></i> ${gradesSourceLabel}
+              </span>
+              <h2 class="font-display font-bold text-lg text-slate-900 mt-1">Noms & Grades des Licenciés</h2>
+              <p class="text-xs text-slate-500">Correspondance directe entre chaque licencié et son grade actuel (DAN1 / DAN2 inclus).</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-2 transition">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>Importer liste_licencies_06_12_2026 (.xlsx/.csv)</span>
+                <input type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importGradesFromDriveFile(event)" class="hidden" />
+              </label>
+              <a href="https://drive.google.com/drive/search?q=liste_licencies_06_12_2026" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-2 transition">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                <span>Ouvrir dans Drive</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" value="${gradesSearchQuery}" oninput="gradesSearchQuery = this.value; renderCurrentView()" placeholder="Filtrer par nom, prénom ou grade..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <div class="card-modern overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">Nom</th>
+                  <th class="py-3.5 px-4">Prénom</th>
+                  <th class="py-3.5 px-4">Grade associé</th>
+                  <th class="py-3.5 px-4 text-right">Progression</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                ${filteredMembers.map(m => `
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3.5 px-4 font-bold text-slate-900 uppercase">${m.lastName}</td>
+                    <td class="py-3.5 px-4 font-medium text-slate-700">${m.firstName}</td>
+                    <td class="py-3.5 px-4">${renderBeltBadge(m.belt, m.stripes)}</td>
+                    <td class="py-3.5 px-4 text-right">
+                      <button onclick="promoteStripe('${m.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                        + Grade / Barrette
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // 5. CALENDRIER CD 76
+    function renderPlanning(container) {
+      const filteredEvents = [...appState.events]
+        .filter(e => eventTypeFilter === 'ALL' || e.type === eventTypeFilter)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      container.innerHTML = `
+        <div class="card-modern p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i> Saison Sportive 2026 - 2027
+            </span>
+            <h2 class="font-display font-bold text-lg text-slate-900 mt-1">Compétitions CD 76, Tournois & Stages</h2>
+            <p class="text-xs text-slate-500">Dates officielles du Comité de Seine-Maritime Judo et animations du club</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://comiteseine-maritimejudo.ffjudo.com/calendrier-interactif-4" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="external-link" class="w-4 h-4 text-rose-600"></i>
+              <span>Portail Comité 76</span>
+            </a>
+            <button onclick="openEventModal()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Ajouter un événement</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          ${['ALL', 'Compétition', 'Tournoi Amical', 'Stage', 'Passage de Grades'].map(t => `
+            <button onclick="eventTypeFilter='${t}'; renderCurrentView()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
+              eventTypeFilter === t ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-600 border-slate-200'
+            }">${t === 'ALL' ? 'Tous' : t}</button>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${filteredEvents.map(ev => `
+            <div class="card-modern p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700">${ev.type}</span>
+                  <div class="flex gap-1">
+                    <button onclick="openEventModal('${ev.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                    <button onclick="deleteEvent('${ev.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900 mt-2.5">${ev.title}</h3>
+                <p class="text-xs font-semibold text-rose-600 mt-1">${ev.target}</p>
+                <p class="text-xs text-slate-600 mt-2"><strong>${formatDateFr(ev.date)}</strong> (${ev.time}) • ${ev.location}</p>
+                ${ev.description ? `<p class="mt-2.5 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">${ev.description}</p>` : ''}
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">${(ev.registeredIds || []).length} inscrit(s)</span>
+                <button onclick="openEventRegistrationModal('${ev.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Gérer inscriptions</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // 6. APPEL SUR TATAMI
+    function renderPresences(container) {
+      const adultCategories = ['Cadets/Juniors/Seniors', 'Taïso'];
+      const hasCourses = appState.weeklySchedule && appState.weeklySchedule.length > 0;
+      const course = hasCourses
+        ? (appState.weeklySchedule.find(c => c.id === selectedCourseId) || appState.weeklySchedule[0])
+        : { id: 'jeunes_all', day: 'Séance Jeunes', time: 'Tatami', group: 'ALL_YOUTH' };
+
+      if (!hasCourses) {
+        selectedCourseId = 'jeunes_all';
+      }
+
+      const groupMembers = appState.members
+        .filter(m => !adultCategories.includes(m.category))
+        .filter(m => !hasCourses || course.group === 'ALL_YOUTH' || m.category === course.group)
+        .sort((a, b) => {
+          const lastCmp = (a.lastName || '').localeCompare(b.lastName || '', 'fr', { sensitivity: 'base' });
+          if (lastCmp !== 0) return lastCmp;
+          return (a.firstName || '').localeCompare(b.firstName || '', 'fr', { sensitivity: 'base' });
+        });
+
+      const currentLog = appState.attendanceLogs.find(l => l.date === selectedAttendanceDate && l.courseId === selectedCourseId);
+      const records = currentLog ? currentLog.records : {};
+
+      container.innerHTML = `
+        <div class="card-modern p-4 sm:p-6 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Groupe / Cours sur le Tatami</label>
+              <select onchange="selectedCourseId = this.value; renderCurrentView()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm text-slate-900 bg-white">
+                <option value="jeunes_all" ${selectedCourseId === 'jeunes_all' ? 'selected' : ''}>Tous les jeunes (Éveil, Mini-Poussins, Poussins, Benjamins/Minimes)</option>
+                ${appState.weeklySchedule.filter(c => !adultCategories.includes(c.group)).map(c => `<option value="${c.id}" ${c.id === selectedCourseId ? 'selected' : ''}>${c.day} (${c.time}) — ${c.group}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Date</label>
+              <input type="date" value="${selectedAttendanceDate}" onchange="selectedAttendanceDate = this.value; renderCurrentView()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-bold text-sm text-slate-900 bg-white" />
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-600">${groupMembers.length} jeune(s) judoka(s) • Tri alphabétique (A → Z)</span>
+            <button onclick="markAllPresent()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Tous présents</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          ${groupMembers.map(m => {
+            const st = records[m.id] || 'none';
+            return `
+              <div class="card-modern p-4 ${st === 'present' ? 'ring-2 ring-emerald-500' : st === 'absent' ? 'ring-2 ring-rose-500' : st === 'excused' ? 'ring-2 ring-amber-400' : ''}">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h4 class="font-display font-bold text-base text-slate-900"><span class="uppercase">${m.lastName}</span> ${m.firstName}</h4>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                      ${renderBeltBadge(m.belt, m.stripes)}
+                      <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${m.category}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="setAttendance('${m.id}', 'present')" class="py-2.5 rounded-xl text-xs font-bold ${st === 'present' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Présent</button>
+                  <button onclick="setAttendance('${m.id}', 'absent')" class="py-2.5 rounded-xl text-xs font-bold ${st === 'absent' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Absent</button>
+                  <button onclick="setAttendance('${m.id}', 'excused')" class="py-2.5 rounded-xl text-xs font-bold ${st === 'excused' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Excusé</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // 7. PÉDAGOGIE & SÉANCES
+    function renderPedagogie(container) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-4">
+            <div class="card-modern p-5 flex items-center justify-between">
+              <h3 class="font-display font-bold text-base text-slate-900">Fiches de Séances</h3>
+              <button onclick="openModal('lesson-modal')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">+ Nouvelle fiche</button>
+            </div>
+            ${appState.lessonPlans.map(lp => `
+              <div class="card-modern p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">${lp.group}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">${formatDateFr(lp.date)}</span>
+                    <button onclick="deleteLessonPlan('${lp.id}')" class="text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+                <h4 class="font-display font-bold text-base text-slate-900">${lp.title}</h4>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(lp.techniques || []).map(t => `<span class="px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">${t}</span>`).join('')}
+                </div>
+                <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-600 bg-slate-50 p-3.5 rounded-2xl border border-slate-100">${lp.content}</pre>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-4">
+            <div class="card-modern p-5">
+              <h3 class="font-display font-bold text-base text-slate-900 mb-3">Répertoire Technique FFJDA</h3>
+              <div class="space-y-2.5">
+                ${appState.techniques.map(tech => `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-sm text-slate-900">${tech.name}</span>
+                      <span class="text-xs font-bold text-slate-400">${tech.japanese}</span>
+                    </div>
+                    <p class="text-[11px] font-semibold text-rose-600 mt-0.5">${tech.category} • ${tech.belt}</p>
+                    <p class="text-xs text-slate-600 mt-1">${tech.desc}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 8. COTISATIONS (PAGE DE PAIEMENT MONETICO)
+    function renderFinances(container) {
+      const paymentUrl = 'https://www.monetico-online-asso.com/judo-club-amfrevillais/paiementlibre';
+
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto">
+          <div class="card-modern overflow-hidden">
+            <!-- Bannière Visuelle -->
+            <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-rose-950 text-white p-8 sm:p-10 relative overflow-hidden">
+              <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-rose-600/20 blur-2xl pointer-events-none"></div>
+              <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                <div class="space-y-3">
+                  <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-rose-300">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Paiement 100 % Sécurisé • CIC / Monetico
+                  </span>
+                  <h2 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">Règlement des Cotisations</h2>
+                  <p class="text-sm text-slate-300 max-w-xl leading-relaxed">
+                    Réglez votre licence FFJDA et votre cotisation annuelle du <strong>Judo Club Amfrevillais</strong> directement en ligne par carte bancaire.
+                  </p>
+                </div>
+                <div class="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="credit-card" class="w-8 h-8 text-rose-400"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Corps & Bouton d'accès direct -->
+            <div class="p-6 sm:p-8 space-y-6 bg-white">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                  <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  </div>
+                  <p class="font-bold text-sm text-slate-900">Montant libre</p>
+                  <p class="text-xs text-slate-500 mt-1">Saisissez le montant exact de votre cotisation ou échéance.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                  <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                  </div>
+                  <p class="font-bold text-sm text-slate-900">Transaction chiffrée</p>
+                  <p class="text-xs text-slate-500 mt-1">Portail officiel Monetico Online Association.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                  <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5">
+                    <i data-lucide="mail-check" class="w-4 h-4"></i>
+                  </div>
+                  <p class="font-bold text-sm text-slate-900">Justificatif immédiat</p>
+                  <p class="text-xs text-slate-500 mt-1">Reçu envoyé automatiquement par e-mail après validation.</p>
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-rose-50/70 border border-rose-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-left">
+                  <p class="text-xs font-bold uppercase tracking-wider text-rose-700">Lien officiel du club</p>
+                  <p class="text-xs sm:text-sm font-medium text-slate-700 break-all mt-0.5">${paymentUrl}</p>
+                </div>
+                <a href="${paymentUrl}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-lg shadow-rose-600/20 transition">
+                  <span>Accéder au paiement</span>
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 9. KIMONOS & MATÉRIEL
+    function renderEquipement(container) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${(appState.inventory || []).map(item => `
+            <div class="card-modern p-5 flex flex-col justify-between gap-4">
+              <div>
+                <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">${item.category}</span>
+                <h4 class="font-display font-bold text-base text-slate-900 mt-2">${item.name}</h4>
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                <span class="font-display font-extrabold text-2xl text-slate-900">${item.stock} <span class="text-xs font-normal text-slate-400">en stock</span></span>
+                <div class="flex items-center gap-2">
+                  <button onclick="updateStock('${item.id}', -1)" class="w-9 h-9 rounded-xl border border-slate-200 font-bold">-</button>
+                  <button onclick="updateStock('${item.id}', 1)" class="w-9 h-9 rounded-xl bg-slate-900 text-white font-bold">+</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // 10. CHRONO & SCORE TATAMI
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderChrono(container) {
+      container.innerHTML = `
+        <div class="card-modern p-5 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5">
+              ${[
+                { label: '1m30 (Mini-Poussins)', sec: 90 },
+                { label: '2m00 (Poussins)', sec: 120 },
+                { label: '3m00 (Benj/Min)', sec: 180 },
+                { label: '4m00 (Cad/Sen)', sec: 240 }
+              ].map(d => `
+                <button onclick="setCombatDuration(${d.sec})" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${shiaiState.duration === d.sec ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 text-slate-700 border-slate-200'}">${d.label}</button>
+              `).join('')}
+            </div>
+            <button onclick="resetShiaiMatch()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">Nouveau combat</button>
+          </div>
+
+          <div class="text-center py-6 rounded-3xl bg-slate-950 text-white">
+            <span class="text-xs uppercase tracking-widest font-bold ${shiaiState.running ? 'text-emerald-400' : 'text-rose-400'}">
+              ${shiaiState.running ? 'HAJIME — EN COURS' : 'MATTE — ARRÊTÉ'}
+            </span>
+            <div class="font-display font-extrabold text-6xl sm:text-7xl tracking-tight my-2">${formatSeconds(shiaiState.remaining)}</div>
+            <button onclick="toggleMainTimer()" class="px-6 py-3 rounded-2xl font-bold text-sm ${shiaiState.running ? 'bg-amber-500 text-slate-950' : 'bg-emerald-500 text-slate-950'}">
+              ${shiaiState.running ? 'MATTE (Pause)' : 'HAJIME (Démarrer)'}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-3xl bg-slate-50 border-2 border-slate-200 space-y-4">
+              <div class="flex justify-between items-center">
+                <span class="font-display font-extrabold text-base text-slate-900">SHIRO (Blanc)</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">Shido : ${shiaiState.white.shido}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="p-3 rounded-2xl bg-white border border-slate-200">
+                  <span class="text-[11px] font-bold text-slate-400 block">IPPON</span>
+                  <span class="font-display font-extrabold text-4xl text-slate-900">${shiaiState.white.ippon}</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-white border border-slate-200">
+                  <span class="text-[11px] font-bold text-slate-400 block">WAZA-ARI</span>
+                  <span class="font-display font-extrabold text-4xl text-slate-900">${shiaiState.white.wazaari}</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="scorePoint('white', 'ippon')" class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Ippon</button>
+                <button onclick="scorePoint('white', 'wazaari')" class="py-2.5 rounded-xl bg-slate-700 text-white text-xs font-bold">+ Waza-ari</button>
+                <button onclick="scorePoint('white', 'shido')" class="py-2.5 rounded-xl bg-amber-500 text-white text-xs font-bold">+ Shido</button>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-3xl bg-rose-50/60 border-2 border-rose-200 space-y-4">
+              <div class="flex justify-between items-center">
+                <span class="font-display font-extrabold text-base text-rose-700">AKA (Rouge)</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">Shido : ${shiaiState.red.shido}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="p-3 rounded-2xl bg-white border border-rose-200">
+                  <span class="text-[11px] font-bold text-slate-400 block">IPPON</span>
+                  <span class="font-display font-extrabold text-4xl text-rose-600">${shiaiState.red.ippon}</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-white border border-rose-200">
+                  <span class="text-[11px] font-bold text-slate-400 block">WAZA-ARI</span>
+                  <span class="font-display font-extrabold text-4xl text-rose-600">${shiaiState.red.wazaari}</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="scorePoint('red', 'ippon')" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">+ Ippon</button>
+                <button onclick="scorePoint('red', 'wazaari')" class="py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold">+ Waza-ari</button>
+                <button onclick="scorePoint('red', 'shido')" class="py-2.5 rounded-xl bg-amber-500 text-white text-xs font-bold">+ Shido</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ACTIONS MÉTIER
+    // =========================================================================
+    function openMemberModal(id = null) {
+      const form = document.getElementById('member-form');
+      form.reset();
+      document.getElementById('member-id').value = id || '';
+      if (id) {
+        const m = appState.members.find(x => x.id === id);
+        if (m) {
+          document.getElementById('member-modal-title').textContent = `Modifier : ${m.firstName} ${m.lastName}`;
+          document.getElementById('member-firstName').value = m.firstName;
+          document.getElementById('member-lastName').value = m.lastName;
+          document.getElementById('member-birthDate').value = m.birthDate;
+          document.getElementById('member-category').value = m.category;
+          document.getElementById('member-belt').value = m.belt;
+          document.getElementById('member-stripes').value = m.stripes || 0;
+          document.getElementById('member-licenseNumber').value = m.licenseNumber || '';
+          document.getElementById('member-licenseStatus').value = m.licenseStatus;
+          document.getElementById('member-medicalStatus').value = m.medicalStatus;
+          document.getElementById('member-passportStatus').value = m.passportStatus || 'À jour';
+          document.getElementById('member-paymentStatus').value = m.paymentStatus;
+          document.getElementById('member-paymentMethod').value = m.paymentMethod;
+          document.getElementById('member-feeAmount').value = m.feeAmount;
+          document.getElementById('member-shiaiPoints').value = m.shiaiPoints || 0;
+          document.getElementById('member-emergencyContact').value = m.emergencyContact;
+          document.getElementById('member-notes').value = m.notes || '';
+        }
+      } else {
+        document.getElementById('member-modal-title').textContent = 'Nouvel Adhérent — JCA';
+      }
+      openModal('member-modal');
+    }
+
+    function saveMember(e) {
+      e.preventDefault();
+      const id = document.getElementById('member-id').value;
+      const payload = {
+        id: id || 'm_' + Date.now(),
+        firstName: document.getElementById('member-firstName').value.trim(),
+        lastName: document.getElementById('member-lastName').value.trim(),
+        birthDate: document.getElementById('member-birthDate').value,
+        category: document.getElementById('member-category').value,
+        belt: document.getElementById('member-belt').value,
+        stripes: parseInt(document.getElementById('member-stripes').value, 10) || 0,
+        licenseNumber: document.getElementById('member-licenseNumber').value.trim(),
+        licenseStatus: document.getElementById('member-licenseStatus').value,
+        medicalStatus: document.getElementById('member-medicalStatus').value,
+        passportStatus: document.getElementById('member-passportStatus').value,
+        paymentStatus: document.getElementById('member-paymentStatus').value,
+        paymentMethod: document.getElementById('member-paymentMethod').value,
+        feeAmount: parseFloat(document.getElementById('member-feeAmount').value) || 0,
+        shiaiPoints: parseInt(document.getElementById('member-shiaiPoints').value, 10) || 0,
+        emergencyContact: document.getElementById('member-emergencyContact').value.trim(),
+        notes: document.getElementById('member-notes').value.trim()
+      };
+      if (id) {
+        const idx = appState.members.findIndex(m => m.id === id);
+        if (idx !== -1) appState.members[idx] = payload;
+        showToast('Fiche mise à jour.');
+      } else {
+        appState.members.unshift(payload);
+        showToast('Adhérent ajouté au club !');
+      }
+      saveState();
+      closeModal('member-modal');
+      renderCurrentView();
+    }
+
+    function deleteMember(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      askConfirm('Supprimer cet adhérent ?', `Retirer ${m.firstName} ${m.lastName} de la liste ?`, () => {
+        appState.members = appState.members.filter(x => x.id !== id);
+        saveState();
+        renderCurrentView();
+        showToast('Adhérent supprimé.', 'warning');
+      });
+    }
+
+    function promoteStripe(id) {
+      const BELT_ORDER = ['Blanche', 'Blanche-Jaune', 'Jaune', 'Jaune-Orange', 'Orange', 'Orange-Verte', 'Verte', 'Bleue', 'Marron', 'Noire 1er Dan', 'Noire 2e Dan'];
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      if ((m.stripes || 0) < 2) {
+        m.stripes = (m.stripes || 0) + 1;
+        showToast(`+1 barrette attribuée à ${m.firstName} !`);
+      } else {
+        const idx = BELT_ORDER.indexOf(m.belt);
+        if (idx !== -1 && idx < BELT_ORDER.length - 1) {
+          m.belt = BELT_ORDER[idx + 1];
+          m.stripes = 0;
+          showToast(`${m.firstName} passe ceinture ${m.belt} !`);
+        }
+      }
+      saveState();
+      renderCurrentView();
+    }
+
+    function addShiaiPoints(id, pts) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      m.shiaiPoints = Math.min(100, (m.shiaiPoints || 0) + pts);
+      saveState();
+      renderCurrentView();
+      showToast(`+${pts} points Shiai pour ${m.firstName} (${m.shiaiPoints}/100).`);
+    }
+
+    function markMemberPaid(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      m.paymentStatus = 'Réglée';
+      saveState();
+      renderCurrentView();
+      showToast(`Cotisation validée pour ${m.firstName}.`);
+    }
+
+    function openCertificateModal(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('print-area').innerHTML = `
+        <div class="border-2 border-slate-900 rounded-3xl p-8 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+            <div>
+              <h2 class="font-display font-extrabold text-xl">JUDO CLUB AMFREVILLAIS</h2>
+              <p class="text-xs text-slate-500">1 Quai Lescure, 76920 Amfreville-la-Mi-Voie • Affilié FFJDA</p>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100">Saison 2026 - 2027</span>
+          </div>
+          <h3 class="text-center font-display font-extrabold text-lg uppercase tracking-wide py-2 bg-slate-100 rounded-xl">Attestation d'Inscription & Reçu de Cotisation</h3>
+          <p class="text-sm leading-relaxed">
+            Le Bureau du <strong>Judo Club Amfrevillais</strong> certifie que <strong>${m.firstName} ${m.lastName}</strong>, né(e) le <strong>${formatDateFr(m.birthDate)}</strong>, est régulièrement licencié(e) au club en section <strong>${m.category}</strong> (Licence FFJDA : <strong>${m.licenseNumber || 'En cours'}</strong>).
+          </p>
+          <p class="text-sm">Montant de la cotisation annuelle : <strong>${m.feeAmount} €</strong> — Statut : <strong>${m.paymentStatus}</strong> (${m.paymentMethod}).</p>
+          <div class="pt-6 flex justify-between text-xs text-slate-500">
+            <span>Fait à Amfreville-la-Mi-Voie, le ${new Date().toLocaleDateString('fr-FR')}</span>
+            <span class="font-bold text-slate-900">Le Président / Trésorier JCA</span>
+          </div>
+        </div>
+      `;
+      openModal('certificate-modal');
+    }
+
+    function openCourseModal() {
+      document.getElementById('course-id').value = '';
+      openModal('course-modal');
+    }
+
+    function saveCourse(e) {
+      e.preventDefault();
+      appState.weeklySchedule.push({
+        id: 'c_' + Date.now(),
+        day: document.getElementById('course-day').value,
+        time: document.getElementById('course-time').value.trim(),
+        group: document.getElementById('course-group').value,
+        coach: document.getElementById('course-coach').value.trim(),
+        room: document.getElementById('course-room').value.trim() || 'Grand Tatami'
+      });
+      saveState();
+      closeModal('course-modal');
+      renderCurrentView();
+      showToast('Créneau ajouté au dojo.');
+    }
+
+    function deleteCourse(id) {
+      askConfirm('Supprimer ce créneau ?', 'Retirer ce cours du planning hebdomadaire du dojo ?', () => {
+        appState.weeklySchedule = appState.weeklySchedule.filter(c => c.id !== id);
+        saveState();
+        renderCurrentView();
+        showToast('Créneau supprimé.', 'warning');
+      });
+    }
+
+    function openEventModal(id = null) {
+      const form = document.getElementById('event-form');
+      form.reset();
+      document.getElementById('event-id').value = id || '';
+      if (id) {
+        const ev = appState.events.find(x => x.id === id);
+        if (ev) {
+          document.getElementById('event-title').value = ev.title;
+          document.getElementById('event-type').value = ev.type;
+          document.getElementById('event-target').value = ev.target;
+          document.getElementById('event-date').value = ev.date;
+          document.getElementById('event-time').value = ev.time;
+          document.getElementById('event-location').value = ev.location;
+          document.getElementById('event-description').value = ev.description || '';
+        }
+      }
+      openModal('event-modal');
+    }
+
+    function saveEvent(e) {
+      e.preventDefault();
+      const id = document.getElementById('event-id').value;
+      const existing = id ? appState.events.find(x => x.id === id) : null;
+      const payload = {
+        id: id || 'ev_' + Date.now(),
+        title: document.getElementById('event-title').value.trim(),
+        type: document.getElementById('event-type').value,
+        target: document.getElementById('event-target').value.trim(),
+        date: document.getElementById('event-date').value,
+        time: document.getElementById('event-time').value.trim() || 'Journée',
+        location: document.getElementById('event-location').value.trim(),
+        description: document.getElementById('event-description').value.trim(),
+        registeredIds: existing ? existing.registeredIds : []
+      };
+      if (id) {
+        const idx = appState.events.findIndex(x => x.id === id);
+        if (idx !== -1) appState.events[idx] = payload;
+      } else {
+        appState.events.push(payload);
+      }
+      saveState();
+      closeModal('event-modal');
+      renderCurrentView();
+      showToast('Événement enregistré.');
+    }
+
+    function deleteEvent(id) {
+      askConfirm('Supprimer cet événement ?', 'Retirer cet événement du calendrier ?', () => {
+        appState.events = appState.events.filter(x => x.id !== id);
+        saveState();
+        renderCurrentView();
+      });
+    }
+
+    function openEventRegistrationModal(eventId) {
+      const ev = appState.events.find(x => x.id === eventId);
+      if (!ev) return;
+      document.getElementById('reg-modal-title').textContent = ev.title;
+      document.getElementById('reg-modal-subtitle').textContent = `${formatDateFr(ev.date)} • ${ev.target}`;
+      document.getElementById('reg-modal-list').innerHTML = appState.members.map(m => {
+        const isReg = (ev.registeredIds || []).includes(m.id);
+        return `
+          <label class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <input type="checkbox" ${isReg ? 'checked' : ''} onchange="toggleEventRegistration('${ev.id}', '${m.id}')" class="w-4 h-4 rounded text-rose-600" />
+              <div>
+                <p class="font-bold text-sm text-slate-900">${m.firstName} ${m.lastName}</p>
+                <p class="text-xs text-slate-500">${m.category}</p>
+              </div>
+            </div>
+            ${renderBeltBadge(m.belt, m.stripes)}
+          </label>
+        `;
+      }).join('');
+      openModal('event-reg-modal');
+    }
+
+    function toggleEventRegistration(eventId, memberId) {
+      const ev = appState.events.find(x => x.id === eventId);
+      if (!ev) return;
+      if (!ev.registeredIds) ev.registeredIds = [];
+      const idx = ev.registeredIds.indexOf(memberId);
+      if (idx === -1) ev.registeredIds.push(memberId);
+      else ev.registeredIds.splice(idx, 1);
+      saveState();
+      renderCurrentView();
+    }
+
+    function quickTakeAttendance(courseId) {
+      selectedCourseId = courseId;
+      selectedAttendanceDate = new Date().toISOString().split('T')[0];
+      navigateTo('presences');
+    }
+
+    function setAttendance(memberId, status) {
+      let log = appState.attendanceLogs.find(l => l.date === selectedAttendanceDate && l.courseId === selectedCourseId);
+      if (!log) {
+        log = { id: 'att_' + Date.now(), date: selectedAttendanceDate, courseId: selectedCourseId, records: {} };
+        appState.attendanceLogs.push(log);
+      }
+      log.records[memberId] = status;
+      saveState();
+      renderCurrentView();
+    }
+
+    function markAllPresent() {
+      const adultCategories = ['Cadets/Juniors/Seniors', 'Taïso'];
+      const course = appState.weeklySchedule.find(c => c.id === selectedCourseId);
+      const groupMembers = appState.members
+        .filter(m => !adultCategories.includes(m.category))
+        .filter(m => !course || selectedCourseId === 'jeunes_all' || m.category === course.group);
+      let log = appState.attendanceLogs.find(l => l.date === selectedAttendanceDate && l.courseId === selectedCourseId);
+      if (!log) {
+        log = { id: 'att_' + Date.now(), date: selectedAttendanceDate, courseId: selectedCourseId, records: {} };
+        appState.attendanceLogs.push(log);
+      }
+      groupMembers.forEach(m => { log.records[m.id] = 'present'; });
+      saveState();
+      renderCurrentView();
+      showToast('Tous les jeunes judokas marqués présents !');
+    }
+
+    function saveLessonPlan(e) {
+      e.preventDefault();
+      const techs = document.getElementById('lesson-techniques').value.split(',').map(s => s.trim()).filter(Boolean);
+      appState.lessonPlans.unshift({
+        id: 'lp_' + Date.now(),
+        title: document.getElementById('lesson-title').value.trim(),
+        group: document.getElementById('lesson-group').value,
+        date: document.getElementById('lesson-date').value,
+        techniques: techs,
+        content: document.getElementById('lesson-content').value.trim()
+      });
+      saveState();
+      closeModal('lesson-modal');
+      renderCurrentView();
+      showToast('Fiche de séance créée.');
+    }
+
+    function deleteLessonPlan(id) {
+      appState.lessonPlans = appState.lessonPlans.filter(l => l.id !== id);
+      saveState();
+      renderCurrentView();
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      appState.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        type: document.getElementById('tx-type').value,
+        amount: parseFloat(document.getElementById('tx-amount').value),
+        label: document.getElementById('tx-label').value.trim(),
+        category: document.getElementById('tx-category').value,
+        date: document.getElementById('tx-date').value
+      });
+      saveState();
+      closeModal('finance-modal');
+      renderCurrentView();
+      showToast('Écriture enregistrée.');
+    }
+
+    function updateStock(id, delta) {
+      const item = (appState.inventory || []).find(i => i.id === id);
+      if (!item) return;
+      item.stock = Math.max(0, item.stock + delta);
+      saveState();
+      renderCurrentView();
+    }
+
+    // Chronomètre Shiai
+    function setCombatDuration(sec) {
+      stopMainTimer();
+      shiaiState.duration = sec;
+      shiaiState.remaining = sec;
+      renderCurrentView();
+    }
+
+    function toggleMainTimer() {
+      if (shiaiState.running) {
+        stopMainTimer();
+      } else {
+        shiaiState.running = true;
+        shiaiState.intervalId = setInterval(() => {
+          if (shiaiState.remaining > 0) {
+            shiaiState.remaining--;
+            if (currentView === 'chrono') renderCurrentView();
+          } else {
+            stopMainTimer();
+            showToast('SORE-MADE ! Temps réglementaire écoulé.', 'warning');
+          }
+        }, 1000);
+      }
+      renderCurrentView();
+    }
+
+    function stopMainTimer() {
+      shiaiState.running = false;
+      if (shiaiState.intervalId) {
+        clearInterval(shiaiState.intervalId);
+        shiaiState.intervalId = null;
+      }
+    }
+
+    function scorePoint(side, type) {
+      const fighter = shiaiState[side];
+      if (!fighter) return;
+      if (type === 'ippon') {
+        fighter.ippon = 1;
+        stopMainTimer();
+        showToast(`IPPON ! Victoire ${side === 'white' ? 'SHIRO' : 'AKA'}`);
+      } else if (type === 'wazaari') {
+        fighter.wazaari++;
+        if (fighter.wazaari >= 2) {
+          fighter.ippon = 1;
+          stopMainTimer();
+          showToast(`WAZA-ARI AWASETE IPPON !`);
+        }
+      } else if (type === 'shido') {
+        fighter.shido++;
+        if (fighter.shido >= 3) {
+          const opp = side === 'white' ? 'red' : 'white';
+          shiaiState[opp].ippon = 1;
+          stopMainTimer();
+          showToast('HANSOKU-MAKE (3 Shidos) !');
+        }
+      }
+      renderCurrentView();
+    }
+
+    function resetShiaiMatch() {
+      stopMainTimer();
+      shiaiState.remaining = shiaiState.duration;
+      shiaiState.white = { name: 'Combattant Blanc (Shiro)', ippon: 0, wazaari: 0, shido: 0 };
+      shiaiState.red = { name: 'Combattant Rouge (Aka)', ippon: 0, wazaari: 0, shido: 0 };
+      renderCurrentView();
+    }
+
+    // Exports & Import
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportMembersCSV() {
+      const headers = ['Nom', 'Prenom', 'DateNaissance', 'Categorie', 'Ceinture', 'StatutLicence', 'CertificatMedical', 'StatutCotisation'];
+      const rows = appState.members.map(m => [m.lastName, m.firstName, m.birthDate, m.category, m.belt, m.licenseStatus, m.medicalStatus, m.paymentStatus].join(';'));
+      downloadFile('JCA_Adherents_2026_2027.csv', '\uFEFF' + [headers.join(';'), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      showToast('Export CSV téléchargé.');
+    }
+
+    function exportFullJSON() {
+      downloadFile('JCA_Sauvegarde_Complete.json', JSON.stringify(appState, null, 2), 'application/json');
+      showToast('Sauvegarde JSON exportée.');
+    }
+
+    function importFullJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.members)) {
+            appState = imported;
+            saveState();
+            renderCurrentView();
+            showToast('Sauvegarde restaurée !');
+          }
+        } catch (err) {
+          showToast('Fichier JSON invalide.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function askConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        closeModal('confirm-modal');
+        onConfirm();
+      };
+      openModal('confirm-modal');
+    }
+
+    function confirmResetData() {
+      askConfirm('Réinitialiser les données ?', 'Restaurer les données initiales du Judo Club Amfrevillais et le calendrier CD 76 ?', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveState();
+        renderCurrentView();
+        showToast('Données réinitialisées.', 'warning');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSidebarBadges();
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
